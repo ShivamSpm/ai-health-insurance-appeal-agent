@@ -26,7 +26,7 @@ reports_dir = "evals/reports"   # relative to the repo root; committed
 
 [judge]
 temperature = 0
-max_tokens = 4000     # reasoning tokens count toward it
+max_tokens = 16000    # GLM-5.3 reasons ~6,500 tokens before its verdict (measured Day 5)
 concurrency = 4
 calibration_size = 15
 calibration_seed = 20261119

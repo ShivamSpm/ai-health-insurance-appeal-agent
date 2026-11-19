@@ -12,6 +12,7 @@ import hashlib
 import json
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor, as_completed
+from dataclasses import dataclass
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
@@ -150,7 +151,9 @@ def cached_verdict(
 
 
 class JudgeError(RuntimeError):
-    pass
+    def __init__(self, message: str, cost: float | None):
+        super().__init__(message)
+        self.cost = cost  # what the failed attempts still cost
 
 
 def judge_letter(
@@ -182,6 +185,10 @@ def judge_letter(
         ]
         call = next((tc for tc in reply.tool_calls if tc.name == "submit_verdict"), None)
         try:
+            if call is None and reply.finish_reason == "length":
+                raise ValueError(
+                    f"hit max_tokens ({cfg['max_tokens']}) before calling submit_verdict"
+                )
             if call is None:
                 raise ValueError("the reply did not call submit_verdict")
             verdict = Verdict.model_validate_json(call.arguments).as_dict()
@@ -195,7 +202,7 @@ def judge_letter(
                 }
             )
     else:
-        raise JudgeError(f"{case_id}: {error}")
+        raise JudgeError(f"{case_id}: {error}", cost_usd(judge, tokens[0], tokens[1], tokens[2]))
 
     store.put_judgment(
         key,
@@ -217,37 +224,47 @@ def judge_many(
     complete: Complete = openai_complete,
     progress: Callable[[str], None] = print,
 ) -> dict:
-    """Judge (case_id, letter) pairs in parallel. Returns counts and the cost of new calls."""
+    """Judge (case_id, letter) pairs in parallel. Returns counts and the new spend,
+    failed attempts included."""
     judge = judge or judge_model()
     stats = {"judged": 0, "cached": 0, "failed": 0, "cost_usd": 0.0}
 
-    def work(item):
+    @dataclass
+    class Outcome:
+        verdict: dict | None = None
+        from_cache: bool = False
+        cost: float = 0.0  # new spend, including failed attempts
+        error: str | None = None
+
+    def work(item) -> Outcome:
         case_id, letter = item
         s = Store(store.path)  # one SQLite connection per thread
         try:
-            return item, *judge_letter(s, case_id, letter, judge, complete), None
-        except Exception as e:  # keep going; report at the end
-            return item, None, False, f"{type(e).__name__}: {e}"
+            verdict, from_cache = judge_letter(s, case_id, letter, judge, complete)
+            row = None if from_cache else s.get_judgment(judgment_key(case_id, letter, judge))
+            return Outcome(verdict, from_cache, (row["cost_usd"] or 0.0) if row else 0.0)
+        except JudgeError as e:  # keep going; report at the end
+            return Outcome(cost=e.cost or 0.0, error=str(e))
+        except Exception as e:
+            return Outcome(error=f"{type(e).__name__}: {e}")
         finally:
             s.close()
 
     todo = list(dict.fromkeys(items))  # identical letters are judged once
     with ThreadPoolExecutor(max_workers=settings()["judge"]["concurrency"]) as pool:
-        futures = [pool.submit(work, it) for it in todo]
+        futures = {pool.submit(work, it): it for it in todo}
         for i, fut in enumerate(as_completed(futures), start=1):
-            (case_id, letter), verdict, from_cache, error = fut.result()
-            if error:
+            case_id, _ = futures[fut]
+            out = fut.result()
+            stats["cost_usd"] += out.cost
+            if out.error:
                 stats["failed"] += 1
-                progress(f"  [{i}/{len(todo)}] {case_id}: FAILED {error}")
+                progress(f"  [{i}/{len(todo)}] {case_id}: FAILED {out.error}")
                 continue
-            stats["cached" if from_cache else "judged"] += 1
-            if not from_cache:
-                row = store.get_judgment(judgment_key(case_id, letter, judge))
-                stats["cost_usd"] += row["cost_usd"] or 0
-            passed = sum(v["pass"] for v in verdict.values())
-            progress(
-                f"  [{i}/{len(todo)}] {case_id}: {passed}/3 pass{' (cached)' if from_cache else ''}"
-            )
+            stats["cached" if out.from_cache else "judged"] += 1
+            passed = sum(v["pass"] for v in out.verdict.values())
+            cached = " (cached)" if out.from_cache else ""
+            progress(f"  [{i}/{len(todo)}] {case_id}: {passed}/3 pass{cached}")
     return stats
 
 
