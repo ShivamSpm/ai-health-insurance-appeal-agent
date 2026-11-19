@@ -41,6 +41,16 @@ uv run appeal-agent eval score <eval_id>              # re-score stored runs aft
 ```
 Reports are written to `evals/reports/`.
 
+## Judge letter quality
+An LLM judge (GLM-5.3, a different model family from the agent) scores each appeal letter pass or fail on three criteria: grounded, addresses the denial reason, and no invented facts. It costs about $0.03 per letter, and verdicts are cached, so only new letters cost anything.
+```bash
+cd backend
+uv run appeal-agent calibrate sample --eval <eval_id>   # pick 15 letters (seeded, stratified); already done for the baseline
+# label them in the UI at /calibration (the judge's verdicts stay hidden until all are labeled)
+uv run appeal-agent calibrate judge                     # judge the 15 letters (~$0.45) and write evals/calibration/report.md
+uv run appeal-agent eval judge <eval_id>                # judge a whole eval once the judge is trusted, then re-score
+```
+
 ## Run the review UI
 Two terminals:
 ```bash
@@ -52,6 +62,10 @@ cd frontend
 npm run dev                                 # UI on http://localhost:3000
 ```
 Open a case to replay a stored run (free) or start a live run (calls the model, a few cents). Findings link each plan citation to its section, and edits to the draft are saved as versions with a diff against the agent's draft. Set `NEXT_PUBLIC_API_URL` in `frontend/.env.local` if the API runs elsewhere.
+
+- **Evals** (`/evals`): metrics per eval, a grid of cases by metric, a failure browser with links to traces, and a comparison of two evals.
+- **Traces** (`/runs/<run_id>`): every model call and tool call in full, and a side-by-side comparison of two runs of a case.
+- **Calibration** (`/calibration`): blind hand-labeling of the judge's sample, then agreement and Cohen's kappa per criterion.
 
 ```bash
 cd frontend
