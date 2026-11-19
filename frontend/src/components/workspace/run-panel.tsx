@@ -11,6 +11,7 @@ import {
   SendIcon,
   WrenchIcon,
 } from "lucide-react";
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
 import { StatusBadge } from "@/components/status-badge";
@@ -254,7 +255,14 @@ export function RunPanel({
 
       <div className="flex min-h-0 flex-1 flex-col rounded-xl border bg-background p-3">
         <div className="mb-2 flex items-center justify-between gap-2">
-          <div className="text-xs font-medium text-muted-foreground">Timeline</div>
+          <div className="flex items-center gap-2 text-xs">
+            <span className="font-medium text-muted-foreground">Timeline</span>
+            {selectedRunId && !busy && (
+              <Link href={`/runs/${selectedRunId}`} className="text-blue-700 hover:underline">
+                Full trace
+              </Link>
+            )}
+          </div>
           {stream.run && (
             <StatusBadge
               status={busy ? "running" : stream.run.status}
