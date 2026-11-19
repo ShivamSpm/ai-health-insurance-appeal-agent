@@ -129,6 +129,19 @@ Deliberately hard cases:
 | API access | The browser calls FastAPI directly (URL from an env variable), with CORS allowing the frontend's origin, so SSE isn't buffered by a proxy. |
 | Tests | pytest for every endpoint, including SSE and replay, with the fake model (no LLM calls). Frontend: typecheck, lint, and one Playwright smoke test of the main flow. |
 
+### Judge and dashboard decisions (agreed on Day 5)
+| Area | Decision |
+|---|---|
+| Rubric | Three criteria for each appeal letter: **grounded** (every statement about the plan cites a section, and the cited section says it), **addresses the denial reason** (answers the insurer's stated reason, and every reading if ambiguous), **no invented facts** (facts only from the letter, the note and the plan; unknowns are placeholders; no guesses stated as fact). |
+| Scale | Pass/fail per criterion, with a one-sentence reason. Same scale for the judge and the owner's labels. |
+| Judge model | `zai-org/GLM-5.3`: a different family from the agent (DeepSeek), to avoid self-preference. In config. About $0.01 per letter. |
+| Judge input | The appeal letter, the denial letter, the member note, and the full text of every plan section the letter cites. |
+| When it runs | A separate, paid command, `appeal-agent eval judge <eval_id>`. Verdicts are cached by letter, rubric and judge model, so re-runs only pay for new letters, and re-scoring stays free. Verdicts become metrics in the report and dashboard. |
+| Calibration sample | 15 baseline letters, stratified by denial type, plan and hard case (including case-040), chosen with a fixed seed. The sample, with the letter texts, is committed in `evals/calibration/`. |
+| Labeling | In the app, blind: the judge's verdicts stay hidden until all 15 letters are labeled. Labels are saved to a committed JSON file. |
+| Calibration report | Per criterion: agreement rate, Cohen's kappa, and every disagreement. A criterion is trusted at 80%+ agreement; below that, revise the rubric and re-judge. |
+| Compare | Eval vs eval (metric deltas and case-level changes) and run vs run (two traces and letters side by side). |
+
 ### Evals
 - **Code-checked:** denial-type accuracy, skill-routing accuracy, clause retrieval recall, citation validity, deadline accuracy, output validity, steps per case.
 - **LLM-as-judge:** appeal quality against a rubric (grounded, addresses the denial reason, no invented facts). Calibrated against about 15 letters hand-labeled by the owner; the agreement rate is reported.
