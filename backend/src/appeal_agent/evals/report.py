@@ -262,6 +262,10 @@ def tally(eval_id: str, metric_name: str, store: Store) -> str:
             ] += 1
         lines += ["Agent's deadline minus the labeled deadline:"]
         lines += [f"  {k:<12} {n:>5} runs" for k, n in offsets.most_common()]
+    elif metric_name.startswith("judge_"):
+        lines += ["Judge reasons for failing letters:"]
+        for r in rows:
+            lines.append(f"  {r['case_id']} pass {r['pass']}: {json.loads(r['actual'])}")
     elif metric_name in TEXT_METRICS:
         sizes = Counter(len(json.loads(r["actual"]) or []) for r in rows)
         lines += [

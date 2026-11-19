@@ -10,6 +10,7 @@ max_retries = 5       # provider errors (429, 5xx, network), with exponential ba
 agent = "deepseek-ai/DeepSeek-V4-Pro"
 agent_cheap = "deepseek-ai/DeepSeek-V4.1-Flash"
 dataset_writer = "deepseek-ai/DeepSeek-V4.1-Flash"
+judge = "zai-org/GLM-5.3"   # a different family from the agent, to avoid self-preference
 
 [agent]
 max_steps = 25        # LLM calls per run
@@ -22,6 +23,14 @@ search_top_k = 4
 repeats = 3           # passes per case
 concurrency = 4       # cases run in parallel
 reports_dir = "evals/reports"   # relative to the repo root; committed
+
+[judge]
+temperature = 0
+max_tokens = 4000     # reasoning tokens count toward it
+concurrency = 4
+calibration_size = 15
+calibration_seed = 20261119
+agreement_bar = 0.8   # a criterion is trusted at this agreement rate with the owner's labels
 
 [storage]
 db_path = "backend/runs.db"   # relative to the repo root; gitignored

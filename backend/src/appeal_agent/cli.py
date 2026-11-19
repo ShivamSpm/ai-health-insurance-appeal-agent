@@ -8,6 +8,8 @@ uv run appeal-agent eval score|report EVAL_ID
 uv run appeal-agent eval compare EVAL_A EVAL_B
 uv run appeal-agent eval failures EVAL_ID --metric deadline [--tally]
 uv run appeal-agent eval list
+uv run appeal-agent eval judge EVAL_ID [--model M]      (paid; cached)
+uv run appeal-agent calibrate sample --eval EVAL_ID | judge | report
 uv run appeal-agent serve [--port 8000] [--reload] [--fake-model] [--db PATH]
 uv run appeal-agent openapi > ../frontend/openapi.json
 """
@@ -174,6 +176,57 @@ def cmd_eval_failures(args) -> int:
     return 0
 
 
+def cmd_eval_judge(args) -> int:
+    from appeal_agent.evals.judge import RUBRIC_HASH, eval_letters, judge_many, judge_model
+
+    store = Store()
+    if not _known_eval(store, args.eval_id):
+        return 1
+    judge = args.model or judge_model()
+    letters = eval_letters(args.eval_id, store)
+    print(f"Judging {len(letters)} letters with {judge} (rubric {RUBRIC_HASH}) ...")
+    stats = judge_many(letters, store, judge)
+    print(
+        f"{stats['judged']} judged, {stats['cached']} from cache, {stats['failed']} failed; "
+        f"new cost ${stats['cost_usd']:.4f}"
+    )
+    if judge != judge_model():
+        print("Not re-scored: metrics use the configured judge model.")
+        return 1 if stats["failed"] else 0
+    score_eval(args.eval_id, store)
+    print(f"Re-scored. Report written to {write_report(args.eval_id, store)}")
+    return 1 if stats["failed"] else 0
+
+
+def cmd_calibrate(args) -> int:
+    from appeal_agent.evals import calibration
+    from appeal_agent.evals.judge import judge_many
+
+    store = Store()
+    if args.action == "sample":
+        if not args.eval or not _known_eval(store, args.eval):
+            print("calibrate sample needs --eval EVAL_ID", file=sys.stderr)
+            return 1
+        items = calibration.make_sample(args.eval, store)
+        print(f"Sampled {len(items)} letters: {', '.join(i['case_id'] for i in items)}")
+        print(f"Written to {calibration.calibration_dir() / 'sample.json'}")
+        return 0
+    sample = calibration.load_sample()
+    if not sample:
+        print("No sample yet: run `calibrate sample --eval EVAL_ID` first.", file=sys.stderr)
+        return 1
+    if args.action == "judge":
+        stats = judge_many([(i["case_id"], i["letter"]) for i in sample], store)
+        print(
+            f"{stats['judged']} judged, {stats['cached']} cached; new cost ${stats['cost_usd']:.4f}"
+        )
+    r = calibration.report(store)
+    path = calibration.write_report(store)
+    print(f"{r['labeled']}/{r['sample_size']} labeled, {r['judged']}/{r['sample_size']} judged.")
+    print(f"Report written to {path}")
+    return 0
+
+
 def cmd_eval_list(args) -> int:
     for e in Store().list_evals(args.limit):
         summary = json.loads(e["summary"] or "{}")
@@ -262,9 +315,19 @@ def main() -> int:
     p.add_argument("--tally", action="store_true", help="Count the most common wrong answers.")
     p.set_defaults(func=cmd_eval_failures)
 
+    p = esub.add_parser("judge", help="Judge an eval's letters with the LLM judge (paid; cached).")
+    p.add_argument("eval_id")
+    p.add_argument("--model", help="Judge model (default: [models].judge in config.toml).")
+    p.set_defaults(func=cmd_eval_judge)
+
     p = esub.add_parser("list", help="List recent evals.")
     p.add_argument("--limit", type=int, default=20)
     p.set_defaults(func=cmd_eval_list)
+
+    p = sub.add_parser("calibrate", help="Calibrate the judge against the owner's labels.")
+    p.add_argument("action", choices=["sample", "judge", "report"])
+    p.add_argument("--eval", help="Eval to sample letters from (for `sample`).")
+    p.set_defaults(func=cmd_calibrate)
 
     p = sub.add_parser("serve", help="Run the API for the review UI.")
     p.add_argument("--host", default="127.0.0.1")

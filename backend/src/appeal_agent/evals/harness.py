@@ -25,6 +25,7 @@ from appeal_agent.agent.outputs import Findings
 from appeal_agent.agent.skills import load_skills
 from appeal_agent.config import DATA_DIR, model, settings
 from appeal_agent.dataset.schema import CaseLabels
+from appeal_agent.evals.judge import cached_verdict
 from appeal_agent.evals.metrics import METRICS, RunView, score_case
 from appeal_agent.store import Store
 
@@ -114,6 +115,7 @@ def _run_view(store: Store, case_id: str, run_id: str) -> RunView:
         cost_usd=run["cost_usd"],
         latency_ms=run["latency_ms"] or 0,
         citation_rejections=store.citation_rejections(run_id),
+        judgment=cached_verdict(store, case_id, run["letter"]) if run["letter"] else None,
     )
 
 

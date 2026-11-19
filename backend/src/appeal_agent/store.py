@@ -82,6 +82,17 @@ CREATE TABLE IF NOT EXISTS eval_results (
     actual TEXT,                   -- JSON
     PRIMARY KEY (eval_id, case_id, pass, metric)
 );
+CREATE TABLE IF NOT EXISTS judgments (
+    key TEXT PRIMARY KEY,          -- hash of case, letter, rubric and judge model
+    case_id TEXT NOT NULL,
+    judge_model TEXT NOT NULL,
+    rubric_hash TEXT NOT NULL,
+    verdict TEXT NOT NULL,         -- JSON {criterion: {"pass": bool, "reason": str}}
+    prompt_tokens INTEGER,
+    completion_tokens INTEGER,
+    cost_usd REAL,
+    created_at TEXT NOT NULL
+);
 CREATE TABLE IF NOT EXISTS draft_versions (
     run_id TEXT NOT NULL REFERENCES runs(id),
     version INTEGER NOT NULL,      -- 1, 2, ...; version 0 is the agent's letter in runs.letter
@@ -200,6 +211,18 @@ class Store:
         return self.db.execute(
             "SELECT * FROM draft_versions WHERE run_id = ? ORDER BY version", (run_id,)
         ).fetchall()
+
+    def get_judgment(self, key: str) -> sqlite3.Row | None:
+        return self.db.execute("SELECT * FROM judgments WHERE key = ?", (key,)).fetchone()
+
+    def put_judgment(self, key: str, **fields) -> None:
+        row = {"key": key, "created_at": _now(), **fields}
+        self.db.execute(
+            f"INSERT OR REPLACE INTO judgments ({', '.join(row)}) "
+            f"VALUES ({', '.join('?' * len(row))})",
+            list(row.values()),
+        )
+        self.db.commit()
 
     def citation_rejections(self, run_id: str) -> int:
         return self.db.execute(
