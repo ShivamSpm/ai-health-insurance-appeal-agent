@@ -135,3 +135,173 @@ class DraftVersion(BaseModel):
 
 class NewDraft(BaseModel):
     text: str = Field(min_length=1, max_length=50_000)
+
+
+# ---------------- Evals ----------------
+
+
+class MetricStat(BaseModel):
+    name: str
+    description: str
+    higher_is_better: bool | None
+    is_rate: bool
+    mean: float | None
+    sd: float
+    n_cases: int | None
+    passes: list[float | None]
+
+
+class EvalSummary(BaseModel):
+    id: str
+    name: str | None
+    model: str
+    created_at: str
+    scored_at: str | None
+    repeats: int
+    n_cases: int
+    total_cost_usd: float | None
+    git_sha: str | None
+    prompt_hash: str | None
+    labels_hash: str | None
+
+
+class EvalCaseRun(BaseModel):
+    pass_no: int
+    run_id: str
+    status: RunStatus | Literal["missing"]
+
+
+class EvalCase(BaseModel):
+    case_id: str
+    scenario: str
+    hard_kind: str | None
+    plan_id: str
+    runs: list[EvalCaseRun]
+    scores: dict[str, float | None] = Field(description="Mean per metric across passes.")
+
+
+class EvalDetail(EvalSummary):
+    skill_hashes: dict[str, str]
+    metrics: list[MetricStat]
+    cases: list[EvalCase]
+
+
+class FailureRow(BaseModel):
+    case_id: str
+    pass_no: int
+    run_id: str
+    value: float | None
+    expected: object
+    actual: object
+
+
+class EvalFailures(BaseModel):
+    metric: str
+    description: str
+    rows: list[FailureRow]
+    tally: str
+
+
+class MetricDelta(BaseModel):
+    name: str
+    description: str
+    higher_is_better: bool | None
+    is_rate: bool
+    a: float | None
+    b: float | None
+    a_sd: float
+    b_sd: float
+    delta: float | None
+    direction: Literal["better", "worse", "same"] | None
+
+
+class CaseChange(BaseModel):
+    case_id: str
+    metric: str
+    a: float
+    b: float
+    direction: Literal["better", "worse"]
+
+
+class EvalComparison(BaseModel):
+    a: EvalSummary
+    b: EvalSummary
+    metrics: list[MetricDelta]
+    case_changes: list[CaseChange]
+
+
+class RunContext(BaseModel):
+    prompt_hash: str | None
+    prompt_matches: bool = Field(description="True if the run used today's system prompt.")
+    system_prompt: str | None = Field(description="Shown only when the hash matches.")
+    task_prompt: str
+
+
+# ---------------- Calibration ----------------
+
+
+class CriterionInfo(BaseModel):
+    name: str
+    description: str
+
+
+class CriterionLabel(BaseModel):
+    passed: bool = Field(alias="pass")
+    note: str = Field(default="", max_length=1_000)
+
+    model_config = {"populate_by_name": True}
+
+
+class CalibrationLabel(BaseModel):
+    grounded: CriterionLabel
+    addresses_reason: CriterionLabel
+    no_invented_facts: CriterionLabel
+
+
+class CalibrationItem(BaseModel):
+    run_id: str
+    case_id: str
+    plan_name: str
+    title: str
+    denial_letter: str
+    member_note: str
+    cited_sections: list[PlanSection]
+    letter: str
+    label: CalibrationLabel | None
+
+
+class Calibration(BaseModel):
+    eval_id: str | None
+    criteria: list[CriterionInfo]
+    items: list[CalibrationItem]
+    labeled: int
+
+
+class Disagreement(BaseModel):
+    run_id: str
+    case_id: str
+    human: bool
+    human_note: str
+    judge: bool
+    judge_reason: str
+
+
+class CriterionAgreement(BaseModel):
+    n: int
+    agreement: float | None
+    kappa: float | None
+    human_pass_rate: float | None
+    judge_pass_rate: float | None
+    trusted: bool
+    disagreements: list[Disagreement]
+
+
+class CalibrationReport(BaseModel):
+    judge_model: str
+    rubric_hash: str
+    agreement_bar: float
+    sample_size: int
+    labeled: int
+    judged: int
+    complete: bool
+    criteria: dict[str, CriterionAgreement]

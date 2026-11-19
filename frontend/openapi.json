@@ -5,6 +5,288 @@
     "version": "0.1.0"
   },
   "paths": {
+    "/api/evals": {
+      "get": {
+        "summary": "List Evals",
+        "operationId": "list_evals_api_evals_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/EvalSummary"
+                  },
+                  "type": "array",
+                  "title": "Response List Evals Api Evals Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/evals/compare": {
+      "get": {
+        "summary": "Compare Evals",
+        "operationId": "compare_evals_api_evals_compare_get",
+        "parameters": [
+          {
+            "name": "a",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "A"
+            }
+          },
+          {
+            "name": "b",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "B"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EvalComparison"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/evals/{eval_id}": {
+      "get": {
+        "summary": "Get Eval",
+        "operationId": "get_eval_api_evals__eval_id__get",
+        "parameters": [
+          {
+            "name": "eval_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Eval Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EvalDetail"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/evals/{eval_id}/failures": {
+      "get": {
+        "summary": "Eval Failures",
+        "operationId": "eval_failures_api_evals__eval_id__failures_get",
+        "parameters": [
+          {
+            "name": "eval_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Eval Id"
+            }
+          },
+          {
+            "name": "metric",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Metric"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EvalFailures"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/runs/{run_id}/context": {
+      "get": {
+        "summary": "Run Context",
+        "operationId": "run_context_api_runs__run_id__context_get",
+        "parameters": [
+          {
+            "name": "run_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Run Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunContext"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/calibration": {
+      "get": {
+        "summary": "Get Calibration",
+        "description": "The letters to label, with the owner's labels so far. Never the judge's verdicts.",
+        "operationId": "get_calibration_api_calibration_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Calibration"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/calibration/labels/{run_id}": {
+      "put": {
+        "summary": "Save Label",
+        "operationId": "save_label_api_calibration_labels__run_id__put",
+        "parameters": [
+          {
+            "name": "run_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Run Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CalibrationLabel"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CalibrationLabel"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/calibration/report": {
+      "get": {
+        "summary": "Calibration Report",
+        "operationId": "calibration_report_api_calibration_report_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CalibrationReport"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/health": {
       "get": {
         "summary": "Health",
@@ -468,6 +750,217 @@
   },
   "components": {
     "schemas": {
+      "Calibration": {
+        "properties": {
+          "eval_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Eval Id"
+          },
+          "criteria": {
+            "items": {
+              "$ref": "#/components/schemas/CriterionInfo"
+            },
+            "type": "array",
+            "title": "Criteria"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/CalibrationItem"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "labeled": {
+            "type": "integer",
+            "title": "Labeled"
+          }
+        },
+        "type": "object",
+        "required": [
+          "eval_id",
+          "criteria",
+          "items",
+          "labeled"
+        ],
+        "title": "Calibration"
+      },
+      "CalibrationItem": {
+        "properties": {
+          "run_id": {
+            "type": "string",
+            "title": "Run Id"
+          },
+          "case_id": {
+            "type": "string",
+            "title": "Case Id"
+          },
+          "plan_name": {
+            "type": "string",
+            "title": "Plan Name"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "denial_letter": {
+            "type": "string",
+            "title": "Denial Letter"
+          },
+          "member_note": {
+            "type": "string",
+            "title": "Member Note"
+          },
+          "cited_sections": {
+            "items": {
+              "$ref": "#/components/schemas/PlanSection"
+            },
+            "type": "array",
+            "title": "Cited Sections"
+          },
+          "letter": {
+            "type": "string",
+            "title": "Letter"
+          },
+          "label": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CalibrationLabel"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "run_id",
+          "case_id",
+          "plan_name",
+          "title",
+          "denial_letter",
+          "member_note",
+          "cited_sections",
+          "letter",
+          "label"
+        ],
+        "title": "CalibrationItem"
+      },
+      "CalibrationLabel": {
+        "properties": {
+          "grounded": {
+            "$ref": "#/components/schemas/CriterionLabel"
+          },
+          "addresses_reason": {
+            "$ref": "#/components/schemas/CriterionLabel"
+          },
+          "no_invented_facts": {
+            "$ref": "#/components/schemas/CriterionLabel"
+          }
+        },
+        "type": "object",
+        "required": [
+          "grounded",
+          "addresses_reason",
+          "no_invented_facts"
+        ],
+        "title": "CalibrationLabel"
+      },
+      "CalibrationReport": {
+        "properties": {
+          "judge_model": {
+            "type": "string",
+            "title": "Judge Model"
+          },
+          "rubric_hash": {
+            "type": "string",
+            "title": "Rubric Hash"
+          },
+          "agreement_bar": {
+            "type": "number",
+            "title": "Agreement Bar"
+          },
+          "sample_size": {
+            "type": "integer",
+            "title": "Sample Size"
+          },
+          "labeled": {
+            "type": "integer",
+            "title": "Labeled"
+          },
+          "judged": {
+            "type": "integer",
+            "title": "Judged"
+          },
+          "complete": {
+            "type": "boolean",
+            "title": "Complete"
+          },
+          "criteria": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/CriterionAgreement"
+            },
+            "type": "object",
+            "title": "Criteria"
+          }
+        },
+        "type": "object",
+        "required": [
+          "judge_model",
+          "rubric_hash",
+          "agreement_bar",
+          "sample_size",
+          "labeled",
+          "judged",
+          "complete",
+          "criteria"
+        ],
+        "title": "CalibrationReport"
+      },
+      "CaseChange": {
+        "properties": {
+          "case_id": {
+            "type": "string",
+            "title": "Case Id"
+          },
+          "metric": {
+            "type": "string",
+            "title": "Metric"
+          },
+          "a": {
+            "type": "number",
+            "title": "A"
+          },
+          "b": {
+            "type": "number",
+            "title": "B"
+          },
+          "direction": {
+            "type": "string",
+            "enum": [
+              "better",
+              "worse"
+            ],
+            "title": "Direction"
+          }
+        },
+        "type": "object",
+        "required": [
+          "case_id",
+          "metric",
+          "a",
+          "b",
+          "direction"
+        ],
+        "title": "CaseChange"
+      },
       "CaseDetail": {
         "properties": {
           "case_id": {
@@ -584,6 +1077,155 @@
         ],
         "title": "CaseSummary"
       },
+      "CriterionAgreement": {
+        "properties": {
+          "n": {
+            "type": "integer",
+            "title": "N"
+          },
+          "agreement": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Agreement"
+          },
+          "kappa": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kappa"
+          },
+          "human_pass_rate": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Human Pass Rate"
+          },
+          "judge_pass_rate": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Judge Pass Rate"
+          },
+          "trusted": {
+            "type": "boolean",
+            "title": "Trusted"
+          },
+          "disagreements": {
+            "items": {
+              "$ref": "#/components/schemas/Disagreement"
+            },
+            "type": "array",
+            "title": "Disagreements"
+          }
+        },
+        "type": "object",
+        "required": [
+          "n",
+          "agreement",
+          "kappa",
+          "human_pass_rate",
+          "judge_pass_rate",
+          "trusted",
+          "disagreements"
+        ],
+        "title": "CriterionAgreement"
+      },
+      "CriterionInfo": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "description"
+        ],
+        "title": "CriterionInfo"
+      },
+      "CriterionLabel": {
+        "properties": {
+          "pass": {
+            "type": "boolean",
+            "title": "Pass"
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 1000,
+            "title": "Note",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "required": [
+          "pass"
+        ],
+        "title": "CriterionLabel"
+      },
+      "Disagreement": {
+        "properties": {
+          "run_id": {
+            "type": "string",
+            "title": "Run Id"
+          },
+          "case_id": {
+            "type": "string",
+            "title": "Case Id"
+          },
+          "human": {
+            "type": "boolean",
+            "title": "Human"
+          },
+          "human_note": {
+            "type": "string",
+            "title": "Human Note"
+          },
+          "judge": {
+            "type": "boolean",
+            "title": "Judge"
+          },
+          "judge_reason": {
+            "type": "string",
+            "title": "Judge Reason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "run_id",
+          "case_id",
+          "human",
+          "human_note",
+          "judge",
+          "judge_reason"
+        ],
+        "title": "Disagreement"
+      },
       "DraftVersion": {
         "properties": {
           "version": {
@@ -624,6 +1266,400 @@
         ],
         "title": "DraftVersion"
       },
+      "EvalCase": {
+        "properties": {
+          "case_id": {
+            "type": "string",
+            "title": "Case Id"
+          },
+          "scenario": {
+            "type": "string",
+            "title": "Scenario"
+          },
+          "hard_kind": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hard Kind"
+          },
+          "plan_id": {
+            "type": "string",
+            "title": "Plan Id"
+          },
+          "runs": {
+            "items": {
+              "$ref": "#/components/schemas/EvalCaseRun"
+            },
+            "type": "array",
+            "title": "Runs"
+          },
+          "scores": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "type": "object",
+            "title": "Scores",
+            "description": "Mean per metric across passes."
+          }
+        },
+        "type": "object",
+        "required": [
+          "case_id",
+          "scenario",
+          "hard_kind",
+          "plan_id",
+          "runs",
+          "scores"
+        ],
+        "title": "EvalCase"
+      },
+      "EvalCaseRun": {
+        "properties": {
+          "pass_no": {
+            "type": "integer",
+            "title": "Pass No"
+          },
+          "run_id": {
+            "type": "string",
+            "title": "Run Id"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "running",
+                  "completed",
+                  "failed",
+                  "step_limit",
+                  "error"
+                ]
+              },
+              {
+                "type": "string",
+                "const": "missing"
+              }
+            ],
+            "title": "Status"
+          }
+        },
+        "type": "object",
+        "required": [
+          "pass_no",
+          "run_id",
+          "status"
+        ],
+        "title": "EvalCaseRun"
+      },
+      "EvalComparison": {
+        "properties": {
+          "a": {
+            "$ref": "#/components/schemas/EvalSummary"
+          },
+          "b": {
+            "$ref": "#/components/schemas/EvalSummary"
+          },
+          "metrics": {
+            "items": {
+              "$ref": "#/components/schemas/MetricDelta"
+            },
+            "type": "array",
+            "title": "Metrics"
+          },
+          "case_changes": {
+            "items": {
+              "$ref": "#/components/schemas/CaseChange"
+            },
+            "type": "array",
+            "title": "Case Changes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "a",
+          "b",
+          "metrics",
+          "case_changes"
+        ],
+        "title": "EvalComparison"
+      },
+      "EvalDetail": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "model": {
+            "type": "string",
+            "title": "Model"
+          },
+          "created_at": {
+            "type": "string",
+            "title": "Created At"
+          },
+          "scored_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scored At"
+          },
+          "repeats": {
+            "type": "integer",
+            "title": "Repeats"
+          },
+          "n_cases": {
+            "type": "integer",
+            "title": "N Cases"
+          },
+          "total_cost_usd": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Total Cost Usd"
+          },
+          "git_sha": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Git Sha"
+          },
+          "prompt_hash": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Prompt Hash"
+          },
+          "labels_hash": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Labels Hash"
+          },
+          "skill_hashes": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Skill Hashes"
+          },
+          "metrics": {
+            "items": {
+              "$ref": "#/components/schemas/MetricStat"
+            },
+            "type": "array",
+            "title": "Metrics"
+          },
+          "cases": {
+            "items": {
+              "$ref": "#/components/schemas/EvalCase"
+            },
+            "type": "array",
+            "title": "Cases"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "model",
+          "created_at",
+          "scored_at",
+          "repeats",
+          "n_cases",
+          "total_cost_usd",
+          "git_sha",
+          "prompt_hash",
+          "labels_hash",
+          "skill_hashes",
+          "metrics",
+          "cases"
+        ],
+        "title": "EvalDetail"
+      },
+      "EvalFailures": {
+        "properties": {
+          "metric": {
+            "type": "string",
+            "title": "Metric"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/FailureRow"
+            },
+            "type": "array",
+            "title": "Rows"
+          },
+          "tally": {
+            "type": "string",
+            "title": "Tally"
+          }
+        },
+        "type": "object",
+        "required": [
+          "metric",
+          "description",
+          "rows",
+          "tally"
+        ],
+        "title": "EvalFailures"
+      },
+      "EvalSummary": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "model": {
+            "type": "string",
+            "title": "Model"
+          },
+          "created_at": {
+            "type": "string",
+            "title": "Created At"
+          },
+          "scored_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scored At"
+          },
+          "repeats": {
+            "type": "integer",
+            "title": "Repeats"
+          },
+          "n_cases": {
+            "type": "integer",
+            "title": "N Cases"
+          },
+          "total_cost_usd": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Total Cost Usd"
+          },
+          "git_sha": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Git Sha"
+          },
+          "prompt_hash": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Prompt Hash"
+          },
+          "labels_hash": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Labels Hash"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "model",
+          "created_at",
+          "scored_at",
+          "repeats",
+          "n_cases",
+          "total_cost_usd",
+          "git_sha",
+          "prompt_hash",
+          "labels_hash"
+        ],
+        "title": "EvalSummary"
+      },
       "EvidenceInfo": {
         "properties": {
           "id": {
@@ -646,6 +1682,49 @@
           "description"
         ],
         "title": "EvidenceInfo"
+      },
+      "FailureRow": {
+        "properties": {
+          "case_id": {
+            "type": "string",
+            "title": "Case Id"
+          },
+          "pass_no": {
+            "type": "integer",
+            "title": "Pass No"
+          },
+          "run_id": {
+            "type": "string",
+            "title": "Run Id"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          },
+          "expected": {
+            "title": "Expected"
+          },
+          "actual": {
+            "title": "Actual"
+          }
+        },
+        "type": "object",
+        "required": [
+          "case_id",
+          "pass_no",
+          "run_id",
+          "value",
+          "expected",
+          "actual"
+        ],
+        "title": "FailureRow"
       },
       "Findings": {
         "properties": {
@@ -761,6 +1840,183 @@
         },
         "type": "object",
         "title": "HTTPValidationError"
+      },
+      "MetricDelta": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "higher_is_better": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Higher Is Better"
+          },
+          "is_rate": {
+            "type": "boolean",
+            "title": "Is Rate"
+          },
+          "a": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "A"
+          },
+          "b": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "B"
+          },
+          "a_sd": {
+            "type": "number",
+            "title": "A Sd"
+          },
+          "b_sd": {
+            "type": "number",
+            "title": "B Sd"
+          },
+          "delta": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Delta"
+          },
+          "direction": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "better",
+                  "worse",
+                  "same"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Direction"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "description",
+          "higher_is_better",
+          "is_rate",
+          "a",
+          "b",
+          "a_sd",
+          "b_sd",
+          "delta",
+          "direction"
+        ],
+        "title": "MetricDelta"
+      },
+      "MetricStat": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "higher_is_better": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Higher Is Better"
+          },
+          "is_rate": {
+            "type": "boolean",
+            "title": "Is Rate"
+          },
+          "mean": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mean"
+          },
+          "sd": {
+            "type": "number",
+            "title": "Sd"
+          },
+          "n_cases": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "N Cases"
+          },
+          "passes": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Passes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "description",
+          "higher_is_better",
+          "is_rate",
+          "mean",
+          "sd",
+          "n_cases",
+          "passes"
+        ],
+        "title": "MetricStat"
       },
       "MissingEvidence": {
         "properties": {
@@ -917,6 +2173,50 @@
           "text"
         ],
         "title": "PlanSection"
+      },
+      "RunContext": {
+        "properties": {
+          "prompt_hash": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Prompt Hash"
+          },
+          "prompt_matches": {
+            "type": "boolean",
+            "title": "Prompt Matches",
+            "description": "True if the run used today's system prompt."
+          },
+          "system_prompt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "System Prompt",
+            "description": "Shown only when the hash matches."
+          },
+          "task_prompt": {
+            "type": "string",
+            "title": "Task Prompt"
+          }
+        },
+        "type": "object",
+        "required": [
+          "prompt_hash",
+          "prompt_matches",
+          "system_prompt",
+          "task_prompt"
+        ],
+        "title": "RunContext"
       },
       "RunDetail": {
         "properties": {

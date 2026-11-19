@@ -221,3 +221,110 @@ def test_cors_allows_the_frontend(make_client):
     assert resp.headers["access-control-allow-origin"] == "http://localhost:3000"
     resp = client.get("/api/health", headers={"Origin": "http://evil.example"})
     assert "access-control-allow-origin" not in resp.headers
+
+
+# ---------------- Eval dashboard ----------------
+
+
+@pytest.fixture
+def eval_client(tmp_path, make_client):
+    from appeal_agent.evals.harness import run_eval
+    from appeal_agent.store import Store
+
+    store = Store(tmp_path / "runs.db")
+    eval_a = run_eval("a", store, "m", ["case-031", "case-040"], 2, 1, perfect_model([]), print)
+    # B gets the deadline wrong on case-031, so the comparison has something to show.
+    from fakes import perfect_findings
+
+    script = perfect_model([])
+
+    def worse(model_id, messages, tools, cfg):
+        reply = script(model_id, messages, tools, cfg)
+        for tc in reply.tool_calls:
+            if tc.name == "submit_findings" and "case-031" in messages[1]["content"]:
+                tc.arguments = json.dumps(
+                    perfect_findings("case-031", appeal_deadline="2027-01-01")
+                )
+        return reply
+
+    eval_b = run_eval("b", store, "m", ["case-031", "case-040"], 2, 1, worse, print)
+    return make_client(), eval_a, eval_b
+
+
+def test_eval_list_and_detail(eval_client):
+    client, eval_a, _ = eval_client
+    assert {e["id"] for e in client.get("/api/evals").json()} >= {eval_a}
+    d = client.get(f"/api/evals/{eval_a}").json()
+    assert d["repeats"] == 2 and d["n_cases"] == 2
+    deadline = next(m for m in d["metrics"] if m["name"] == "deadline")
+    assert deadline["mean"] == 1 and deadline["passes"] == [1.0, 1.0]
+    case = next(c for c in d["cases"] if c["case_id"] == "case-040")
+    assert case["hard_kind"] == "ambiguous" and [r["pass_no"] for r in case["runs"]] == [1, 2]
+    assert case["scores"]["denial_type"] == 1
+    assert client.get("/api/evals/nope").status_code == 404
+
+
+def test_eval_failures_and_compare(eval_client):
+    client, eval_a, eval_b = eval_client
+    f = client.get(f"/api/evals/{eval_b}/failures?metric=deadline").json()
+    assert [(r["case_id"], r["actual"]) for r in f["rows"]] == [("case-031", "2027-01-01")] * 2
+    assert "Tally for `deadline`" in f["tally"]
+    assert client.get(f"/api/evals/{eval_b}/failures?metric=bogus").status_code == 400
+
+    c = client.get(f"/api/evals/compare?a={eval_a}&b={eval_b}").json()
+    deadline = next(m for m in c["metrics"] if m["name"] == "deadline")
+    assert deadline["delta"] == -0.5 and deadline["direction"] == "worse"
+    assert {
+        "case_id": "case-031",
+        "metric": "deadline",
+        "a": 1.0,
+        "b": 0.0,
+        "direction": "worse",
+    } in c["case_changes"]
+
+
+def test_run_context(make_client):
+    client = make_client()
+    run_id = client.post("/api/cases/case-031/runs", json={}).json()["run_id"]
+    wait_done(client, run_id)
+    ctx = client.get(f"/api/runs/{run_id}/context").json()
+    assert ctx["prompt_matches"] and "denial-triage" in ctx["system_prompt"]
+    assert ctx["task_prompt"] == "Please analyze case case-031 and prepare the member's appeal."
+
+
+# ---------------- Calibration ----------------
+
+
+def test_calibration_is_blind_until_every_letter_is_labeled(tmp_path, monkeypatch, make_client):
+    from appeal_agent.evals import calibration
+    from appeal_agent.evals.harness import run_eval
+    from appeal_agent.store import Store
+
+    monkeypatch.setenv("APPEAL_CALIBRATION_DIR", str(tmp_path / "cal"))
+    store = Store(tmp_path / "runs.db")
+    eval_id = run_eval("c", store, "m", ["case-031", "case-040"], 1, 1, perfect_model([]), print)
+    calibration.make_sample(eval_id, store)
+    client = make_client()
+
+    cal = client.get("/api/calibration").json()
+    assert cal["eval_id"] == eval_id and cal["labeled"] == 0 and len(cal["items"]) == 2
+    assert [c["name"] for c in cal["criteria"]] == [
+        "grounded",
+        "addresses_reason",
+        "no_invented_facts",
+    ]
+    item = cal["items"][0]
+    assert item["cited_sections"] and item["letter"] and "judge" not in json.dumps(cal).lower()
+    assert client.get("/api/calibration/report").status_code == 409
+
+    label = {
+        c: {"pass": True, "note": "fine"}
+        for c in ["grounded", "addresses_reason", "no_invented_facts"]
+    }
+    for it in cal["items"]:
+        assert client.put(f"/api/calibration/labels/{it['run_id']}", json=label).status_code == 200
+    assert client.put("/api/calibration/labels/other", json=label).status_code == 404
+    assert client.get("/api/calibration").json()["labeled"] == 2
+
+    report = client.get("/api/calibration/report").json()  # labeled, but nothing judged yet
+    assert report["labeled"] == 2 and report["judged"] == 0 and report["complete"] is False

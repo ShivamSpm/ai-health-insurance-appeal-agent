@@ -26,6 +26,7 @@ from appeal_agent import cases
 from appeal_agent.agent.loop import Complete, new_run_id, openai_complete, run_case
 from appeal_agent.agent.policy import parse_plan
 from appeal_agent.agent.scripted import scripted_model
+from appeal_agent.api.evals import evals_router
 from appeal_agent.api.models import (
     CaseDetail,
     CaseSummary,
@@ -71,7 +72,7 @@ def create_app(
     app.add_middleware(
         CORSMiddleware,
         allow_origins=origins.split(",") if origins else cfg["cors_origins"],
-        allow_methods=["GET", "POST"],
+        allow_methods=["GET", "POST", "PUT"],
         allow_headers=["Content-Type", "Last-Event-ID"],
     )
 
@@ -83,6 +84,7 @@ def create_app(
             store.close()
 
     StoreDep = Annotated[Store, Depends(get_store)]
+    app.include_router(evals_router(get_store))
 
     def case_or_404(case_id: str):
         try:

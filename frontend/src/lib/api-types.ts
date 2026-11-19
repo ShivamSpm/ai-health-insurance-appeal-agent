@@ -4,6 +4,145 @@
  */
 
 export interface paths {
+    "/api/evals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Evals */
+        get: operations["list_evals_api_evals_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/evals/compare": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Compare Evals */
+        get: operations["compare_evals_api_evals_compare_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/evals/{eval_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Eval */
+        get: operations["get_eval_api_evals__eval_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/evals/{eval_id}/failures": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Eval Failures */
+        get: operations["eval_failures_api_evals__eval_id__failures_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/runs/{run_id}/context": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Run Context */
+        get: operations["run_context_api_runs__run_id__context_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/calibration": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Calibration
+         * @description The letters to label, with the owner's labels so far. Never the judge's verdicts.
+         */
+        get: operations["get_calibration_api_calibration_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/calibration/labels/{run_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Save Label */
+        put: operations["save_label_api_calibration_labels__run_id__put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/calibration/report": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Calibration Report */
+        get: operations["calibration_report_api_calibration_report_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/health": {
         parameters: {
             query?: never;
@@ -169,6 +308,80 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** Calibration */
+        Calibration: {
+            /** Eval Id */
+            eval_id: string | null;
+            /** Criteria */
+            criteria: components["schemas"]["CriterionInfo"][];
+            /** Items */
+            items: components["schemas"]["CalibrationItem"][];
+            /** Labeled */
+            labeled: number;
+        };
+        /** CalibrationItem */
+        CalibrationItem: {
+            /** Run Id */
+            run_id: string;
+            /** Case Id */
+            case_id: string;
+            /** Plan Name */
+            plan_name: string;
+            /** Title */
+            title: string;
+            /** Denial Letter */
+            denial_letter: string;
+            /** Member Note */
+            member_note: string;
+            /** Cited Sections */
+            cited_sections: components["schemas"]["PlanSection"][];
+            /** Letter */
+            letter: string;
+            label: components["schemas"]["CalibrationLabel"] | null;
+        };
+        /** CalibrationLabel */
+        CalibrationLabel: {
+            grounded: components["schemas"]["CriterionLabel"];
+            addresses_reason: components["schemas"]["CriterionLabel"];
+            no_invented_facts: components["schemas"]["CriterionLabel"];
+        };
+        /** CalibrationReport */
+        CalibrationReport: {
+            /** Judge Model */
+            judge_model: string;
+            /** Rubric Hash */
+            rubric_hash: string;
+            /** Agreement Bar */
+            agreement_bar: number;
+            /** Sample Size */
+            sample_size: number;
+            /** Labeled */
+            labeled: number;
+            /** Judged */
+            judged: number;
+            /** Complete */
+            complete: boolean;
+            /** Criteria */
+            criteria: {
+                [key: string]: components["schemas"]["CriterionAgreement"];
+            };
+        };
+        /** CaseChange */
+        CaseChange: {
+            /** Case Id */
+            case_id: string;
+            /** Metric */
+            metric: string;
+            /** A */
+            a: number;
+            /** B */
+            b: number;
+            /**
+             * Direction
+             * @enum {string}
+             */
+            direction: "better" | "worse";
+        };
         /** CaseDetail */
         CaseDetail: {
             /** Case Id */
@@ -211,6 +424,55 @@ export interface components {
             /** Latest Status */
             latest_status: ("running" | "completed" | "failed" | "step_limit" | "error") | null;
         };
+        /** CriterionAgreement */
+        CriterionAgreement: {
+            /** N */
+            n: number;
+            /** Agreement */
+            agreement: number | null;
+            /** Kappa */
+            kappa: number | null;
+            /** Human Pass Rate */
+            human_pass_rate: number | null;
+            /** Judge Pass Rate */
+            judge_pass_rate: number | null;
+            /** Trusted */
+            trusted: boolean;
+            /** Disagreements */
+            disagreements: components["schemas"]["Disagreement"][];
+        };
+        /** CriterionInfo */
+        CriterionInfo: {
+            /** Name */
+            name: string;
+            /** Description */
+            description: string;
+        };
+        /** CriterionLabel */
+        CriterionLabel: {
+            /** Pass */
+            pass: boolean;
+            /**
+             * Note
+             * @default
+             */
+            note: string;
+        };
+        /** Disagreement */
+        Disagreement: {
+            /** Run Id */
+            run_id: string;
+            /** Case Id */
+            case_id: string;
+            /** Human */
+            human: boolean;
+            /** Human Note */
+            human_note: string;
+            /** Judge */
+            judge: boolean;
+            /** Judge Reason */
+            judge_reason: string;
+        };
         /** DraftVersion */
         DraftVersion: {
             /**
@@ -228,6 +490,113 @@ export interface components {
             /** Created At */
             created_at: string | null;
         };
+        /** EvalCase */
+        EvalCase: {
+            /** Case Id */
+            case_id: string;
+            /** Scenario */
+            scenario: string;
+            /** Hard Kind */
+            hard_kind: string | null;
+            /** Plan Id */
+            plan_id: string;
+            /** Runs */
+            runs: components["schemas"]["EvalCaseRun"][];
+            /**
+             * Scores
+             * @description Mean per metric across passes.
+             */
+            scores: {
+                [key: string]: number | null;
+            };
+        };
+        /** EvalCaseRun */
+        EvalCaseRun: {
+            /** Pass No */
+            pass_no: number;
+            /** Run Id */
+            run_id: string;
+            /** Status */
+            status: ("running" | "completed" | "failed" | "step_limit" | "error") | "missing";
+        };
+        /** EvalComparison */
+        EvalComparison: {
+            a: components["schemas"]["EvalSummary"];
+            b: components["schemas"]["EvalSummary"];
+            /** Metrics */
+            metrics: components["schemas"]["MetricDelta"][];
+            /** Case Changes */
+            case_changes: components["schemas"]["CaseChange"][];
+        };
+        /** EvalDetail */
+        EvalDetail: {
+            /** Id */
+            id: string;
+            /** Name */
+            name: string | null;
+            /** Model */
+            model: string;
+            /** Created At */
+            created_at: string;
+            /** Scored At */
+            scored_at: string | null;
+            /** Repeats */
+            repeats: number;
+            /** N Cases */
+            n_cases: number;
+            /** Total Cost Usd */
+            total_cost_usd: number | null;
+            /** Git Sha */
+            git_sha: string | null;
+            /** Prompt Hash */
+            prompt_hash: string | null;
+            /** Labels Hash */
+            labels_hash: string | null;
+            /** Skill Hashes */
+            skill_hashes: {
+                [key: string]: string;
+            };
+            /** Metrics */
+            metrics: components["schemas"]["MetricStat"][];
+            /** Cases */
+            cases: components["schemas"]["EvalCase"][];
+        };
+        /** EvalFailures */
+        EvalFailures: {
+            /** Metric */
+            metric: string;
+            /** Description */
+            description: string;
+            /** Rows */
+            rows: components["schemas"]["FailureRow"][];
+            /** Tally */
+            tally: string;
+        };
+        /** EvalSummary */
+        EvalSummary: {
+            /** Id */
+            id: string;
+            /** Name */
+            name: string | null;
+            /** Model */
+            model: string;
+            /** Created At */
+            created_at: string;
+            /** Scored At */
+            scored_at: string | null;
+            /** Repeats */
+            repeats: number;
+            /** N Cases */
+            n_cases: number;
+            /** Total Cost Usd */
+            total_cost_usd: number | null;
+            /** Git Sha */
+            git_sha: string | null;
+            /** Prompt Hash */
+            prompt_hash: string | null;
+            /** Labels Hash */
+            labels_hash: string | null;
+        };
         /** EvidenceInfo */
         EvidenceInfo: {
             /** Id */
@@ -236,6 +605,21 @@ export interface components {
             name: string;
             /** Description */
             description: string;
+        };
+        /** FailureRow */
+        FailureRow: {
+            /** Case Id */
+            case_id: string;
+            /** Pass No */
+            pass_no: number;
+            /** Run Id */
+            run_id: string;
+            /** Value */
+            value: number | null;
+            /** Expected */
+            expected: unknown;
+            /** Actual */
+            actual: unknown;
         };
         /** Findings */
         Findings: {
@@ -301,6 +685,48 @@ export interface components {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
         };
+        /** MetricDelta */
+        MetricDelta: {
+            /** Name */
+            name: string;
+            /** Description */
+            description: string;
+            /** Higher Is Better */
+            higher_is_better: boolean | null;
+            /** Is Rate */
+            is_rate: boolean;
+            /** A */
+            a: number | null;
+            /** B */
+            b: number | null;
+            /** A Sd */
+            a_sd: number;
+            /** B Sd */
+            b_sd: number;
+            /** Delta */
+            delta: number | null;
+            /** Direction */
+            direction: ("better" | "worse" | "same") | null;
+        };
+        /** MetricStat */
+        MetricStat: {
+            /** Name */
+            name: string;
+            /** Description */
+            description: string;
+            /** Higher Is Better */
+            higher_is_better: boolean | null;
+            /** Is Rate */
+            is_rate: boolean;
+            /** Mean */
+            mean: number | null;
+            /** Sd */
+            sd: number;
+            /** N Cases */
+            n_cases: number | null;
+            /** Passes */
+            passes: (number | null)[];
+        };
         /** MissingEvidence */
         MissingEvidence: {
             /**
@@ -361,6 +787,23 @@ export interface components {
             page: number;
             /** Text */
             text: string;
+        };
+        /** RunContext */
+        RunContext: {
+            /** Prompt Hash */
+            prompt_hash: string | null;
+            /**
+             * Prompt Matches
+             * @description True if the run used today's system prompt.
+             */
+            prompt_matches: boolean;
+            /**
+             * System Prompt
+             * @description Shown only when the hash matches.
+             */
+            system_prompt: string | null;
+            /** Task Prompt */
+            task_prompt: string;
         };
         /** RunDetail */
         RunDetail: {
@@ -504,6 +947,228 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    list_evals_api_evals_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EvalSummary"][];
+                };
+            };
+        };
+    };
+    compare_evals_api_evals_compare_get: {
+        parameters: {
+            query: {
+                a: string;
+                b: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EvalComparison"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_eval_api_evals__eval_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                eval_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EvalDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    eval_failures_api_evals__eval_id__failures_get: {
+        parameters: {
+            query: {
+                metric: string;
+            };
+            header?: never;
+            path: {
+                eval_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EvalFailures"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    run_context_api_runs__run_id__context_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RunContext"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_calibration_api_calibration_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Calibration"];
+                };
+            };
+        };
+    };
+    save_label_api_calibration_labels__run_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CalibrationLabel"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CalibrationLabel"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    calibration_report_api_calibration_report_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CalibrationReport"];
+                };
+            };
+        };
+    };
     health_api_health_get: {
         parameters: {
             query?: never;
