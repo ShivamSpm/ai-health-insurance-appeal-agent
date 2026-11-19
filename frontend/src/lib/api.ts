@@ -15,6 +15,18 @@ export type DraftVersion = Schemas["DraftVersion"];
 export type ModelOption = Schemas["ModelOption"];
 export type EvidenceInfo = Schemas["EvidenceInfo"];
 export type RunStatus = RunSummary["status"];
+export type EvalSummary = Schemas["EvalSummary"];
+export type EvalDetail = Schemas["EvalDetail"];
+export type EvalCase = Schemas["EvalCase"];
+export type MetricStat = Schemas["MetricStat"];
+export type EvalFailures = Schemas["EvalFailures"];
+export type EvalComparison = Schemas["EvalComparison"];
+export type MetricDelta = Schemas["MetricDelta"];
+export type RunContext = Schemas["RunContext"];
+export type Calibration = Schemas["Calibration"];
+export type CalibrationItem = Schemas["CalibrationItem"];
+export type CalibrationLabel = Schemas["CalibrationLabel"];
+export type CalibrationReport = Schemas["CalibrationReport"];
 
 export const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? "http://127.0.0.1:8000").replace(
   /\/$/,
@@ -69,6 +81,22 @@ export const api = {
   drafts: (runId: string) => request<DraftVersion[]>(`/api/runs/${runId}/drafts`),
   saveDraft: (runId: string, text: string) =>
     request<DraftVersion>(`/api/runs/${runId}/drafts`, post({ text })),
+  runContext: (runId: string) => request<RunContext>(`/api/runs/${runId}/context`),
+  evals: () => request<EvalSummary[]>("/api/evals"),
+  eval: (evalId: string) => request<EvalDetail>(`/api/evals/${evalId}`),
+  evalFailures: (evalId: string, metric: string) =>
+    request<EvalFailures>(`/api/evals/${evalId}/failures?metric=${encodeURIComponent(metric)}`),
+  compareEvals: (a: string, b: string) =>
+    request<EvalComparison>(
+      `/api/evals/compare?a=${encodeURIComponent(a)}&b=${encodeURIComponent(b)}`,
+    ),
+  calibration: () => request<Calibration>("/api/calibration"),
+  saveLabel: (runId: string, label: CalibrationLabel) =>
+    request<CalibrationLabel>(`/api/calibration/labels/${runId}`, {
+      method: "PUT",
+      body: JSON.stringify(label),
+    }),
+  calibrationReport: () => request<CalibrationReport>("/api/calibration/report"),
 };
 
 export function eventsUrl(runId: string, replay: boolean, speed: number): string {

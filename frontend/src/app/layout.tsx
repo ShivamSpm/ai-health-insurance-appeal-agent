@@ -26,9 +26,20 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <TooltipProvider>
           <header className="border-b bg-background">
             <div className="mx-auto flex h-12 max-w-[1600px] items-center justify-between px-4">
-              <Link href="/" className="font-semibold tracking-tight">
-                Appeal Agent
-              </Link>
+              <nav className="flex items-center gap-5 text-sm">
+                <Link href="/" className="font-semibold tracking-tight">
+                  Appeal Agent
+                </Link>
+                <Link href="/" className="text-muted-foreground hover:text-foreground">
+                  Cases
+                </Link>
+                <Link href="/evals" className="text-muted-foreground hover:text-foreground">
+                  Evals
+                </Link>
+                <Link href="/calibration" className="text-muted-foreground hover:text-foreground">
+                  Calibration
+                </Link>
+              </nav>
               <span className="text-xs text-muted-foreground">
                 Synthetic data from a fictional insurer. Drafts are never sent.
               </span>

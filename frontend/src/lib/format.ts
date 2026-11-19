@@ -57,3 +57,32 @@ export function longDate(isoDate: string): string {
     timeZone: "UTC",
   });
 }
+
+/** A metric value as the report shows it: a percentage for rates, else a number. */
+export function metricValue(
+  value: number | null | undefined,
+  m: { name: string; is_rate: boolean },
+): string {
+  if (value == null) return "n/a";
+  if (m.name === "cost_usd") return `$${value.toFixed(4)}`;
+  return m.is_rate ? `${Math.round(value * 100)}%` : value.toFixed(2);
+}
+
+/** Classes for a score cell: green when perfect, amber when mostly good, red otherwise.
+ * For lower-is-better metrics (false flags), "good" is 1 minus the value. */
+export function scoreColor(
+  value: number | null | undefined,
+  higherIsBetter: boolean | null,
+): string {
+  if (value == null || higherIsBetter == null) return "bg-muted/40 text-muted-foreground";
+  const good = higherIsBetter ? value : 1 - value;
+  if (good >= 0.999) return "bg-emerald-100 text-emerald-900";
+  if (good >= 0.5) return "bg-amber-100 text-amber-900";
+  return "bg-red-100 text-red-900";
+}
+
+export const CRITERION_LABEL: Record<string, string> = {
+  grounded: "Grounded",
+  addresses_reason: "Addresses the denial reason",
+  no_invented_facts: "No invented facts",
+};
