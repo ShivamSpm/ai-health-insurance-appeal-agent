@@ -1,6 +1,7 @@
 "use client";
 
 import ReactMarkdown from "react-markdown";
+import remarkBreaks from "remark-breaks";
 import remarkGfm from "remark-gfm";
 
 import { cn } from "@/lib/utils";
@@ -45,7 +46,8 @@ export function Markdown({
   return (
     <div className={cn("md text-sm", className)}>
       <ReactMarkdown
-        remarkPlugins={[remarkGfm]}
+        // Letters are plain text with single line breaks (address blocks), so keep them.
+        remarkPlugins={[remarkGfm, remarkBreaks]}
         components={{
           a: ({ href, children }) =>
             href?.startsWith("#cite-") ? (
