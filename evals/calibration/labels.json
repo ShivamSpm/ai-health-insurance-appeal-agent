@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-11-21T11:51:05+00:00",
+  "updated_at": "2026-11-21T19:21:25+00:00",
   "labels": {
     "20261104-115854-case-001-8afc": {
       "grounded": {
@@ -68,7 +68,7 @@
       },
       "no_invented_facts": {
         "pass": true,
-        "note": ""
+        "note": "Pass (close call, decided after review): 'I am sending the records that show it' says what the member will enclose, backed by the member's account of the treatment. Unlike case-026, it doesn't describe specific contents of the records."
       }
     },
     "20261104-115854-case-026-fc15": {
@@ -81,8 +81,8 @@
         "note": ""
       },
       "no_invented_facts": {
-        "pass": true,
-        "note": ""
+        "pass": false,
+        "note": "Corrected after review (blind label was pass; strict rule adopted): states as fact that 'my provider's progress notes for visits 1 through 10 document these gains', but the member doesn't have the notes yet (enclosure is '[To be added]')."
       }
     },
     "20261104-115854-case-022-0e7b": {
@@ -95,8 +95,8 @@
         "note": ""
       },
       "no_invented_facts": {
-        "pass": true,
-        "note": ""
+        "pass": false,
+        "note": "Corrected after review (blind label was pass; strict rule adopted): states what the corrected claim contains (each knee billed separately with laterality), but the member note doesn't describe its contents."
       }
     },
     "20261104-115854-case-025-3a04": {
@@ -109,8 +109,8 @@
         "note": ""
       },
       "no_invented_facts": {
-        "pass": true,
-        "note": ""
+        "pass": false,
+        "note": "Corrected after review (blind label was pass): the letter states 'J3301 is described in units of 1 mg', which is in no document and is wrong (J3301 is per 10 mg, so 40 mg = 4 units). Its whole 'no coding error' argument rests on this."
       }
     },
     "20261104-115854-case-034-9935": {
@@ -124,7 +124,7 @@
       },
       "no_invented_facts": {
         "pass": true,
-        "note": ""
+        "note": "Pass (close call, decided after review): 'the circumstances my records document' is a general reference backed by the member's account (incomplete home test, COPD), not a specific claim about what the records contain. Unlike case-026."
       }
     },
     "20261104-115854-case-006-b565": {
@@ -208,7 +208,7 @@
       },
       "no_invented_facts": {
         "pass": false,
-        "note": "Final request asks the insurer to \"process claim 78-6161209 for the full inpatient stay, days 1 through 6\", but only days 4\u20136 were denied (denial: \"the later portion of the admission\"; service line: \"days 4 through 6\"). The letter misstates the scope of the denial; the rest of the facts match."
+        "note": "Final request asks the insurer to \"process claim 78-6161209 for the full inpatient stay, days 1 through 6\", but only days 4\u20136 were denied (denial: \"the later portion of the admission\"; service line: \"days 4 through 6\"). The letter misstates the scope of the denial; the rest of the facts match. Also (strict rule, added after review): states 'the hospital records for days 4 through 6 document the ongoing oxygen and IV antibiotic treatment', though the member doesn't have the records yet."
       }
     }
   }
