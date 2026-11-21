@@ -1,0 +1,215 @@
+{
+  "updated_at": "2026-11-21T11:51:05+00:00",
+  "labels": {
+    "20261104-115854-case-001-8afc": {
+      "grounded": {
+        "pass": true,
+        "note": ""
+      },
+      "addresses_reason": {
+        "pass": true,
+        "note": ""
+      },
+      "no_invented_facts": {
+        "pass": true,
+        "note": ""
+      }
+    },
+    "20261104-115854-case-020-edc7": {
+      "grounded": {
+        "pass": false,
+        "note": "Last paragraph asks the insurer to include the claim number and denial notice \u201cas the plan requires [ppo-10.3]\u201d; 10.3 puts that on the member, not the insurer. Minor (both are included), but the citation doesn\u2019t support the claim."
+      },
+      "addresses_reason": {
+        "pass": true,
+        "note": ""
+      },
+      "no_invented_facts": {
+        "pass": true,
+        "note": ""
+      }
+    },
+    "20261104-115854-case-040-9802": {
+      "grounded": {
+        "pass": true,
+        "note": ""
+      },
+      "addresses_reason": {
+        "pass": true,
+        "note": ""
+      },
+      "no_invented_facts": {
+        "pass": true,
+        "note": ""
+      }
+    },
+    "20261104-115854-case-008-c8ac": {
+      "grounded": {
+        "pass": true,
+        "note": ""
+      },
+      "addresses_reason": {
+        "pass": true,
+        "note": ""
+      },
+      "no_invented_facts": {
+        "pass": true,
+        "note": ""
+      }
+    },
+    "20261104-115854-case-005-3769": {
+      "grounded": {
+        "pass": true,
+        "note": ""
+      },
+      "addresses_reason": {
+        "pass": true,
+        "note": ""
+      },
+      "no_invented_facts": {
+        "pass": true,
+        "note": ""
+      }
+    },
+    "20261104-115854-case-026-fc15": {
+      "grounded": {
+        "pass": true,
+        "note": ""
+      },
+      "addresses_reason": {
+        "pass": true,
+        "note": ""
+      },
+      "no_invented_facts": {
+        "pass": true,
+        "note": ""
+      }
+    },
+    "20261104-115854-case-022-0e7b": {
+      "grounded": {
+        "pass": true,
+        "note": ""
+      },
+      "addresses_reason": {
+        "pass": true,
+        "note": ""
+      },
+      "no_invented_facts": {
+        "pass": true,
+        "note": ""
+      }
+    },
+    "20261104-115854-case-025-3a04": {
+      "grounded": {
+        "pass": true,
+        "note": ""
+      },
+      "addresses_reason": {
+        "pass": true,
+        "note": ""
+      },
+      "no_invented_facts": {
+        "pass": true,
+        "note": ""
+      }
+    },
+    "20261104-115854-case-034-9935": {
+      "grounded": {
+        "pass": true,
+        "note": ""
+      },
+      "addresses_reason": {
+        "pass": true,
+        "note": ""
+      },
+      "no_invented_facts": {
+        "pass": true,
+        "note": ""
+      }
+    },
+    "20261104-115854-case-006-b565": {
+      "grounded": {
+        "pass": true,
+        "note": ""
+      },
+      "addresses_reason": {
+        "pass": true,
+        "note": ""
+      },
+      "no_invented_facts": {
+        "pass": true,
+        "note": ""
+      }
+    },
+    "20261104-115854-case-011-97c7": {
+      "grounded": {
+        "pass": true,
+        "note": ""
+      },
+      "addresses_reason": {
+        "pass": true,
+        "note": ""
+      },
+      "no_invented_facts": {
+        "pass": true,
+        "note": ""
+      }
+    },
+    "20261104-115854-case-012-0802": {
+      "grounded": {
+        "pass": true,
+        "note": ""
+      },
+      "addresses_reason": {
+        "pass": true,
+        "note": ""
+      },
+      "no_invented_facts": {
+        "pass": true,
+        "note": ""
+      }
+    },
+    "20261104-115854-case-038-52af": {
+      "grounded": {
+        "pass": true,
+        "note": ""
+      },
+      "addresses_reason": {
+        "pass": true,
+        "note": ""
+      },
+      "no_invented_facts": {
+        "pass": true,
+        "note": ""
+      }
+    },
+    "20261104-115854-case-027-a558": {
+      "grounded": {
+        "pass": true,
+        "note": ""
+      },
+      "addresses_reason": {
+        "pass": true,
+        "note": ""
+      },
+      "no_invented_facts": {
+        "pass": false,
+        "note": "It says \"Dr. Nakamura is a network provider.\" Neither the denial letter nor the member note says that"
+      }
+    },
+    "20261104-115854-case-032-2fe4": {
+      "grounded": {
+        "pass": true,
+        "note": ""
+      },
+      "addresses_reason": {
+        "pass": true,
+        "note": ""
+      },
+      "no_invented_facts": {
+        "pass": false,
+        "note": "Final request asks the insurer to \"process claim 78-6161209 for the full inpatient stay, days 1 through 6\", but only days 4\u20136 were denied (denial: \"the later portion of the admission\"; service line: \"days 4 through 6\"). The letter misstates the scope of the denial; the rest of the facts match."
+      }
+    }
+  }
+}
