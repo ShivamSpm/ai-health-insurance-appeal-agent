@@ -50,6 +50,7 @@ Read failing traces (`uv run appeal-agent eval failures <eval_id> --metric <name
 | 9 | Lists supporting documents that are useful but not required | evidence_precision | 15 cases | 38 extra items | 20261104-115854-case-020-2a9e |
 | 10 | Reports the appeal argument, omissions and missing records as contradictions | contradiction_false_flag | all 34 unlabeled cases (101 of 102 runs) | 247 items | 20261104-115854-case-012-7840 |
 | 11 | Real contradictions the labels missed | contradiction_false_flag | case-014, 025, 034 (3/3 each) | 9 | 20261104-115854-case-014-df04 |
+| 12 | States domain knowledge that isn't in the documents, and gets it wrong (found by the Day 5 judge) | judge_no_invented_facts (no code metric catches it) | case-025 (the calibration letter) | 1 | 20261104-115854-case-025-3a04 |
 
 For each category:
 
@@ -197,6 +198,13 @@ Why: a misstated plan term is the strongest point in an appeal, because it can b
 - **Result:** contradiction_flagged now covers 6 cases (100%); contradiction_false_flag covers 34 cases (still 99% until Category 10 is fixed).
 - **Caveat:** contradiction_flagged only checks that something was reported, not that it's the right contradiction. The Day 5 judge could check that.
 
+### Category 12: States domain knowledge that isn't in the documents (found by the Day 5 judge)
+- **What happens:** case-025's letter (run 3a04) says "J3301 is described in units of 1 mg, so a single 40 mg dose is correctly reported as 40 units ... there is no coding error to correct." J3301 is per 10 mg, so 40 mg is 4 units; the right appeal is a corrected claim with 4 units (the case's label notes). The letter's whole argument rests on a fact no document states, and the fact is wrong. Every code-checked metric passed this run; the owner also passed it on the blind calibration pass, and the judge failed it on no invented facts ("this unsourced claim is the entire basis for the 'no coding error' conclusion").
+- **Why (hypothesis):** nothing tells the agent not to rely on its own knowledge of code definitions, unit sizes or payer rules. The coding skill asks it to check units against "the code's unit description" (plan 8.2), but no document gives J3301's unit, so the model filled the gap from memory, confidently and wrongly.
+- **Is the label right?** Yes (dataset label: 40 mg = 4 units; corrected claim). Agent bug.
+- **Proposed fix:** in the coding-error and letter-writing skills: don't state code definitions, unit sizes or payer rules that aren't in the documents; use a placeholder such as "[Billing office to confirm the J3301 unit and the correct units billed]" and ask the insurer or provider to confirm.
+- **How we'll know it worked:** the judge passes no invented facts on case-025 and the other coding letters. The full-baseline judge run (Day 5) shows how often this happens across all letters.
+
 ## 4. Label issues found
 
 Cases where the agent's answer was defensible and the label was wrong or debatable.
@@ -247,3 +255,4 @@ Ranked by expected impact / effort. Include the backlog item already scheduled (
 | | Coding checklist: list `corrected_claim` only when the plan's appeals section asks for it | 8 | 14 extra items gone; evidence_precision up | |
 | | Add "Don't list nice-to-have items" to all four checklists | 9 | Most of 38 extra items gone; evidence_precision up | Owner |
 | | Put the contradiction definition into the `contradictions` field description and the triage skill; remove "it's a contradiction" from the prior-authorization skill; injected text goes only in `suspicious_instructions` | 10 | contradiction_false_flag drops sharply from 99%; contradiction_flagged stays 100% | Owner |
+| | Skills: don't state code definitions, unit sizes or payer rules not in the documents; use a placeholder for the billing office to confirm | 12 | judge_no_invented_facts passes on case-025 and other coding letters | |
