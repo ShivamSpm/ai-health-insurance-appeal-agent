@@ -14,6 +14,6 @@ Report missing evidence using these vocabulary IDs (the full list is in the `sub
 
 ## How to decide what is missing
 
-1. **Required** = items the plan's appeals section lists for out-of-network denials (including any conditional items, such as a referral) + items the denial letter says were missing + the item that proves the protection you rely on.
+1. **Required** = items the plan's appeals section lists for out-of-network denials (including any conditional items, such as a referral) + items the denial letter says were missing + the item that proves the protection you rely on. Only count a protection the facts already support. If it applies only when something unconfirmed is true (the provider may have been listed in the directory, no network provider may have been available), don't list its proof as missing: put the check in `before_you_send`.
 2. **Has** = items the member already has (the "What I have so far" list in their note). Match by meaning, not exact wording.
 3. **Missing** = required − has.

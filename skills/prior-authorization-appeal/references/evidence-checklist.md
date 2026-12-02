@@ -12,6 +12,6 @@ Report missing evidence using these vocabulary IDs (the full list is in the `sub
 
 ## How to decide what is missing
 
-1. **Required** = items the plan's appeals section lists for prior authorization denials + items the denial letter says were missing + the item that proves the exception you rely on (e.g. urgency or emergency records).
+1. **Required** = items the plan's appeals section lists for prior authorization denials + items the denial letter says were missing + the item that proves the exception you rely on (e.g. urgency or emergency records). Only count an exception the facts already support. If it applies only when something unconfirmed is true (a request may have been submitted, the provider may be in-network), don't list its proof as missing: put the check in `before_you_send`.
 2. **Has** = items the member already has (the "What I have so far" list in their note). Match by meaning, not exact wording.
 3. **Missing** = required − has.
