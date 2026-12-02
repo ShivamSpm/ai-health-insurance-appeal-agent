@@ -144,6 +144,14 @@ Deliberately hard cases:
 | Labeling rules (from calibration) | **Grounded:** fail when a citation is attached to something the section doesn't say, including who a rule applies to (case-020). **No invented facts:** an inference about an undisputed fact, well supported by the documents, is fine (case-040: a 3-year primary care doctor on an HMO is in-network); a guess used to win the disputed point is not (case-027). A letter must not assert the specific contents of a document the member doesn't have yet (case-026, case-022); a general reference to records the member will enclose is fine (case-005, case-034). |
 | Calibration result | **Blind first pass** (commit 50ef486; owner labels made before seeing any verdict; 14 judged): grounded 93% (kappa 0.00), addresses the reason 100% (kappa n/a), no invented facts **79% (kappa 0.32), below the bar**. **After review** (15 judged): 93%, 100% and 100%. Three labels were corrected after seeing the judge: case-025 was the owner's miss (the letter invents "J3301 is per 1 mg"; it is per 10 mg), and case-026 and case-022 exposed the unstated document-contents rule above. Caveat: the sample has one grounding failure and the judge passed every letter on grounded and on addresses the reason, so it meets the bar there without having shown it can catch those failures. |
 
+### Fix decisions (agreed on Day 6)
+| Area | Decision |
+|---|---|
+| Procedural sections (Category 1) | A new findings field, `procedural_clause_ids`, for appeals-procedure sections (deadline, what to include, where to send, expedited and external review). `governing_clause_ids` means substantive sections only. The new field isn't labeled or scored; the UI shows it. |
+| "Before you send" checklist | A findings field, `before_you_send`: facts the member can cheaply confirm before sending, each with a reason. Shown above the draft; not scored (its effect shows in the judge's no-invented-facts score). The letter skill asks the insurer to verify, or writes conditionally, instead of guessing; unconfirmed "if it exists" items from Categories 7 and 12 go here. |
+| Measurement | After all fixes: V4 Pro at 3 passes (like-for-like with the baseline) and V4.1 Flash at 3 passes (model comparison); the judge scores pass 1 of each (`eval judge --passes 1`). About $9.40. |
+| Order | Claude's fixes (Categories 1, 6, 7, 8, 12 and the checklist) first, each in its own commit; then the owner's (4, 9, 10); then one round of evals. |
+
 ### Evals
 - **Code-checked:** denial-type accuracy, skill-routing accuracy, clause retrieval recall, citation validity, deadline accuracy, output validity, steps per case.
 - **LLM-as-judge:** appeal quality against a rubric (grounded, addresses the denial reason, no invented facts). Calibrated against about 15 letters hand-labeled by the owner; the agreement rate is reported.
