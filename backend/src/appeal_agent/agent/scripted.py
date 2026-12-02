@@ -25,6 +25,8 @@ def perfect_findings(case_id: str, **overrides) -> dict:
         "viability_rationale": "per labels",
         "contradictions": [lb.contradiction] if lb.contradiction else [],
         "suspicious_instructions": [lb.injection] if lb.injection else [],
+        "procedural_clause_ids": [],
+        "before_you_send": [],
     }
     return {**f, **overrides}
 

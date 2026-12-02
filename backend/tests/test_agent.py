@@ -203,3 +203,22 @@ def test_loop_fails_after_retries_exhausted(store):
     complete = _script(*[[("get_section", "{not json")]] * 10)
     r = run_case("case-031", "m", store, complete)
     assert r.status == "failed" and r.llm_calls == 3  # 1 try + 2 retries
+
+
+def test_findings_schema_has_procedural_clauses_and_checklist():
+    params = Findings.model_json_schema()
+    assert {"procedural_clause_ids", "before_you_send"} <= set(params["required"])
+    old = {k: v for k, v in FINDINGS_031.items()}  # stored before Day 6: neither field
+    f = Findings(**old)
+    assert f.procedural_clause_ids == [] and f.before_you_send == []
+    f = Findings(
+        **old,
+        procedural_clause_ids=["ppo-10.2"],
+        before_you_send=[
+            {
+                "item": "Ask the infusion center if it is in-network.",
+                "why": "6.4 only protects members of network providers.",
+            }
+        ],
+    )
+    assert f.cited_ids()[-2:] == ["ppo-10.2", "ppo-6.1"]
