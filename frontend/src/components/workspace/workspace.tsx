@@ -156,6 +156,26 @@ export function Workspace({ caseId }: { caseId: string }) {
               <FindingsPanel findings={findings} evidence={evidence} onCite={onCite} />
             </Box>
           )}
+          {findings && findings.before_you_send.length > 0 && (
+            <section className="rounded-xl border border-amber-300 bg-amber-50/70 p-4 dark:border-amber-800 dark:bg-amber-950/30">
+              <h2 className="mb-1 text-sm font-semibold">Before you send</h2>
+              <p className="mb-2 text-xs text-muted-foreground">
+                The agent couldn&apos;t confirm these from your documents. Check them first; the
+                letter doesn&apos;t assume them.
+              </p>
+              <ul className="space-y-1.5 text-sm">
+                {findings.before_you_send.map((c, i) => (
+                  <li key={i} className="flex gap-2">
+                    <input type="checkbox" className="mt-1" aria-label={c.item} />
+                    <span>
+                      <span className="font-medium">{c.item}</span>
+                      <span className="text-muted-foreground"> · {c.why}</span>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
           {finished?.letter && (
             <Box title="Appeal letter">
               <DraftPanel

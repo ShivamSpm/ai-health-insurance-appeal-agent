@@ -90,6 +90,16 @@ export function FindingsPanel({
         </div>
       </Row>
 
+      {findings.procedural_clause_ids.length > 0 && (
+        <Row label="Appeal procedure">
+          <div className="flex flex-wrap gap-1">
+            {findings.procedural_clause_ids.map((id) => (
+              <CitationChip key={id} chunkId={id} onCite={onCite} />
+            ))}
+          </div>
+        </Row>
+      )}
+
       <Row label="Missing evidence">
         {findings.missing_evidence.length === 0 ? (
           <span className="text-muted-foreground">Nothing missing.</span>
