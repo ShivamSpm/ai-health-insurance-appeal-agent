@@ -6,7 +6,7 @@ Report missing evidence using these vocabulary IDs (the full list is in the `sub
 |---|---|
 | `itemized_bill` | Usually. Shows every code and charge as billed. |
 | `provider_coding_letter` | When the plan asks for the provider's explanation of the coding or correction. |
-| `corrected_claim` | When the provider must resubmit with fixed codes, modifiers or units, or when the plan's appeals section asks for it. |
+| `corrected_claim` | Only when the plan's appeals section lists it. Otherwise the provider's corrected claim is part of the fix you ask for in the letter, not evidence the member gathers. |
 | `medical_records` | When the dispute depends on what was actually done (e.g. a separately identifiable visit). |
 | `eob` | Helpful to show how the claim was processed; required only if the plan asks for it. |
 
