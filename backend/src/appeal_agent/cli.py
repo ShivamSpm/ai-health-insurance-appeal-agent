@@ -183,7 +183,7 @@ def cmd_eval_judge(args) -> int:
     if not _known_eval(store, args.eval_id):
         return 1
     judge = args.model or judge_model()
-    letters = eval_letters(args.eval_id, store)
+    letters = eval_letters(args.eval_id, store, args.passes)
     print(f"Judging {len(letters)} letters with {judge} (rubric {RUBRIC_HASH}) ...")
     stats = judge_many(letters, store, judge)
     print(
@@ -318,6 +318,9 @@ def main() -> int:
     p = esub.add_parser("judge", help="Judge an eval's letters with the LLM judge (paid; cached).")
     p.add_argument("eval_id")
     p.add_argument("--model", help="Judge model (default: [models].judge in config.toml).")
+    p.add_argument(
+        "--passes", type=int, nargs="+", help="Judge only these passes, e.g. --passes 1."
+    )
     p.set_defaults(func=cmd_eval_judge)
 
     p = esub.add_parser("list", help="List recent evals.")

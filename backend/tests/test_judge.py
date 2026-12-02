@@ -181,3 +181,14 @@ def test_calibration_report(store, tmp_path, monkeypatch):
     assert r["criteria"]["addresses_reason"]["kappa"] is None
     text = calibration.render_report(r)
     assert "## Disagreements: `grounded`" in text and "case-040" in text
+
+
+def test_eval_letters_can_be_limited_to_some_passes(store):
+    from appeal_agent.evals.judge import eval_letters
+
+    eval_id = run_eval(
+        "p", store, "m", ["case-031", "case-013"], 3, 1, perfect_model([]), lambda _: None
+    )
+    assert len(eval_letters(eval_id, store)) == 6
+    assert len(eval_letters(eval_id, store, [1])) == 2
+    assert len(eval_letters(eval_id, store, [1, 3])) == 4

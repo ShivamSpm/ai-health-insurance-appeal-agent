@@ -268,10 +268,15 @@ def judge_many(
     return stats
 
 
-def eval_letters(eval_id: str, store: Store) -> list[tuple[str, str]]:
-    """(case_id, letter) for every run in an eval that produced a letter."""
+def eval_letters(
+    eval_id: str, store: Store, passes: list[int] | None = None
+) -> list[tuple[str, str]]:
+    """(case_id, letter) for every run in an eval that produced a letter, optionally only
+    for some passes (judging pass 1 alone samples one letter per case at a third of the cost)."""
     out = []
     for item in store.eval_items(eval_id):
+        if passes and item["pass"] not in passes:
+            continue
         run = store.get_run(item["run_id"])
         if run is not None and run["letter"]:
             out.append((item["case_id"], run["letter"]))
