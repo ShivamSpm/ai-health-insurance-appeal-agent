@@ -35,4 +35,4 @@ A portfolio project the owner is building to get hired at SF AI startups, for **
 - [x] Day 4 (owner's part): tested the flow ("looks good for now")
 - [x] Day 5 (Claude's part): LLM judge (GLM-5.3, 3 pass/fail criteria, cached; `eval judge`), calibration (`calibrate sample|judge|report`, 15-letter sample committed in `evals/calibration/`), eval dashboard, trace view, eval and run comparison, and the blind labeling page. Decisions in `docs/PLAN.md`. Judge cost measured at ~$0.03/letter.
 - [x] Day 5 (owner's part): labeled the 15 letters blind and calibrated the judge. Blind no-invented-facts agreement 79% (below the bar); after review (3 labels corrected, rule made explicit) all three criteria pass the bar. Results and labeling rules in `docs/PLAN.md`.
-- [ ] Decide whether to judge the full baseline (~$3.30)
+- [x] Judged the full baseline: 111 letters, $5.10 in total. Grounded 94%, addresses the reason 100%, no invented facts ~68% (the weakest area; Category 12 and the "Before you send" backlog address it on Day 6).
