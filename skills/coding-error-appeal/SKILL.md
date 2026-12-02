@@ -25,6 +25,8 @@ Search for: coding standards, bundled or same-day services, duplicate claims, co
 
 Check whether the plan says the member isn't responsible while a coding error is corrected, or can't be billed for bundled services. That protects the member right away.
 
+**Don't rely on your own knowledge of codes.** Never state a code's definition, its unit size, or a payer's limit unless a document gives it. If the argument depends on one (for example, how many units a dose equals), ask the provider's billing office to confirm it: write a placeholder in the letter and add a `before_you_send` item. A wrong code fact can turn a winnable appeal into the wrong argument.
+
 ## 3. Judge viability
 
 Coding appeals are usually viable when the service matches what was actually done. They are not viable if the service genuinely wasn't covered and the coding was correct; then the denial is really a different type.
