@@ -32,9 +32,12 @@ class Findings(BaseModel):
     governing_clause_ids: list[str] = Field(
         min_length=1,
         description="Chunk IDs (<plan>-<section number>) of the substantive plan sections the "
-        "appeal relies on: the coverage rules, criteria, exceptions and protections that decide "
-        "whether the claim should be paid. Not the appeals procedure; list those sections in "
-        "procedural_clause_ids.",
+        "appeal's main argument depends on, usually one to three: the specific criterion, "
+        "exception or protection that decides whether the claim should be paid, and any "
+        "section that argument cannot stand without. Not every section you cite: leave out "
+        "definitions the argument doesn't turn on, the general rule that a relied-on exception "
+        "overrides, cost tables, and the appeals procedure (list those sections in "
+        "procedural_clause_ids).",
     )
     procedural_clause_ids: list[str] = Field(
         description="Chunk IDs of the appeals-procedure sections used: the filing deadline, what "
