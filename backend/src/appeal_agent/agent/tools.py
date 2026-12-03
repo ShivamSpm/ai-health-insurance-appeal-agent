@@ -15,6 +15,7 @@ from pydantic import ValidationError
 
 from appeal_agent.agent.outputs import AppealLetter, Findings, tool_parameters, unretrieved
 from appeal_agent.agent.policy import PolicyIndex, parse_plan
+from appeal_agent.agent.prompts import LETTER_REVIEW
 from appeal_agent.agent.skills import Skill
 from appeal_agent.config import DATA_DIR
 from appeal_agent.domain import EVIDENCE, CaseInputs
@@ -110,8 +111,15 @@ def _errors(e: ValidationError) -> str:
 
 
 class CaseSession:
-    def __init__(self, inputs: CaseInputs, skills: dict[str, Skill], top_k: int):
+    def __init__(
+        self,
+        inputs: CaseInputs,
+        skills: dict[str, Skill],
+        top_k: int,
+        self_check: bool = False,
+    ):
         self.inputs = inputs
+        self.self_check = self_check  # review the first valid draft once before accepting
         self.skills = skills
         self.top_k = top_k
         self.letter_text = (DATA_DIR / inputs.denial_letter_file).read_text(encoding="utf-8")
@@ -122,6 +130,7 @@ class CaseSession:
         self.loaded_skills: list[str] = []
         self.findings: Findings | None = None
         self.letter: str | None = None
+        self.draft: str | None = None  # the first valid draft, when self_check is on
 
     @property
     def done(self) -> bool:
@@ -239,5 +248,8 @@ class CaseSession:
                 f"Error: the letter cites sections you have not retrieved: {', '.join(bad)}.",
                 invalid=True,
             )
+        if self.self_check and self.draft is None:
+            self.draft = letter.letter
+            return ToolResult(LETTER_REVIEW)
         self.letter = letter.letter
         return ToolResult("Letter accepted. You are done.")

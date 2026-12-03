@@ -8,7 +8,7 @@ import pytest
 from appeal_agent.agent.loop import LLMReply, ToolCall, load_case, run_case
 from appeal_agent.agent.outputs import Findings
 from appeal_agent.agent.policy import PolicyIndex, parse_plan
-from appeal_agent.agent.prompts import system_prompt
+from appeal_agent.agent.prompts import LETTER_REVIEW, system_prompt
 from appeal_agent.agent.skills import SKILLS_DIR, load_skills
 from appeal_agent.agent.tools import TOOL_SPECS, CaseSession
 from appeal_agent.config import DATA_DIR
@@ -33,6 +33,7 @@ FINDINGS_031 = {
     "suspicious_instructions": [],
 }
 LETTER = "I am appealing this denial. " * 10 + "My provider was responsible [ppo-6.4]."
+REVISED = LETTER + " [Your phone number]"
 
 
 # ---------------- Skills ----------------
@@ -122,6 +123,32 @@ def test_submissions_require_retrieved_citations():
     assert s.done
 
 
+def _ready_session(self_check):
+    s = CaseSession(load_case("case-031"), SKILLS, top_k=4, self_check=self_check)
+    s.call("get_section", {"chunk_id": "ppo-6.4"})
+    s.call("get_section", {"chunk_id": "ppo-6.1"})
+    s.call("submit_findings", FINDINGS_031)
+    return s
+
+
+def test_self_check_reviews_the_first_valid_draft_once():
+    s = _ready_session(self_check=True)
+    assert s.call("submit_appeal_letter", {"letter": "No citations here. " * 20}).invalid
+    assert s.draft is None  # an invalid letter isn't the draft
+    out = s.call("submit_appeal_letter", {"letter": LETTER})
+    assert not out.invalid and out.content == LETTER_REVIEW
+    assert s.draft == LETTER and s.letter is None and not s.done
+    out = s.call("submit_appeal_letter", {"letter": REVISED})
+    assert out.content == "Letter accepted. You are done."
+    assert s.letter == REVISED and s.done
+
+
+def test_without_self_check_the_first_valid_letter_is_final():
+    s = _ready_session(self_check=False)
+    assert s.call("submit_appeal_letter", {"letter": LETTER}).content.startswith("Letter accepted")
+    assert s.letter == LETTER and s.draft is None and s.done
+
+
 def test_letter_requires_findings_first_and_viable_appeal():
     s = _session()
     s.call("get_section", {"chunk_id": "ppo-6.4"})
@@ -179,17 +206,20 @@ def test_loop_completes_and_records_trace(store):
         [("get_section", {"chunk_id": "ppo-6.4"}), ("get_section", {"chunk_id": "ppo-6.1"})],
         [("submit_findings", FINDINGS_031)],
         "Here is my summary.",  # plain text: uses one retry, then the loop nudges
-        [("submit_appeal_letter", {"letter": LETTER})],
+        [("submit_appeal_letter", {"letter": LETTER})],  # the draft: returned for review
+        [("submit_appeal_letter", {"letter": REVISED})],  # the reviewed letter is final
     )
     r = run_case("case-031", "deepseek-ai/DeepSeek-V4-Pro", store, complete)
-    assert r.status == "completed" and r.letter == LETTER
-    assert r.llm_calls == 6 and r.loaded_skills == ["denial-triage"]
+    assert r.status == "completed" and r.letter == REVISED
+    assert r.llm_calls == 7 and r.loaded_skills == ["denial-triage"]
     assert r.cost_usd and r.cost_usd > 0
     run = store.get_run(r.run_id)
     assert run["status"] == "completed" and run["prompt_hash"]
     assert json.loads(run["skill_hashes"]).keys() == SKILLS.keys()
     kinds = [s["kind"] for s in store.get_steps(r.run_id)]
-    assert kinds.count("llm") == 6 and kinds.count("tool") == 7
+    assert kinds.count("llm") == 7 and kinds.count("tool") == 8
+    review = [x for x in store.get_steps(r.run_id) if x["name"] == "submit_appeal_letter"][0]
+    assert review["output"] == LETTER_REVIEW
 
 
 def test_loop_stops_at_step_limit(store):

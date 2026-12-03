@@ -5,6 +5,8 @@ Guardrails:
 - Retries: a turn with malformed or invalid tool calls (or no tool call at all)
   uses one retry; a clean turn resets the budget. Exceeding it fails the run.
 - Citations: enforced by the submit tools (only retrieved sections).
+- Self-check: with [agent] self_check on, the first valid letter is returned for one
+  review against the documents; the next valid submission is final.
 - Documents are returned wrapped as untrusted data (see tools.py).
 Every LLM call and tool call is stored as a step with tokens, latency and cost.
 """
@@ -19,7 +21,7 @@ from dataclasses import dataclass, field
 from datetime import datetime
 
 from appeal_agent.agent.outputs import Findings
-from appeal_agent.agent.prompts import SYSTEM_PROMPT, TASK_PROMPT, system_prompt
+from appeal_agent.agent.prompts import LETTER_REVIEW, SYSTEM_PROMPT, TASK_PROMPT, system_prompt
 from appeal_agent.agent.skills import load_skills
 from appeal_agent.agent.tools import TOOL_SPECS, CaseSession
 from appeal_agent.cases import load_case
@@ -110,7 +112,7 @@ def git_sha() -> str | None:
 
 
 def prompt_hash() -> str:
-    material = SYSTEM_PROMPT + TASK_PROMPT + json.dumps(TOOL_SPECS, sort_keys=True)
+    material = SYSTEM_PROMPT + TASK_PROMPT + LETTER_REVIEW + json.dumps(TOOL_SPECS, sort_keys=True)
     return hashlib.sha256(material.encode()).hexdigest()[:12]
 
 
@@ -129,7 +131,9 @@ def run_case(
     model_id = model_id or model("agent")
     store = store or Store()
     skills = load_skills()
-    session = CaseSession(load_case(case_id), skills, cfg["search_top_k"])
+    session = CaseSession(
+        load_case(case_id), skills, cfg["search_top_k"], cfg.get("self_check", False)
+    )
     run_id = run_id or new_run_id(case_id)
     result = RunResult(run_id, case_id, model_id, status="running")
     store.start_run(
