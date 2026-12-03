@@ -14,7 +14,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 
 from appeal_agent import cases
 from appeal_agent.agent.loop import prompt_hash
-from appeal_agent.agent.outputs import CITATION_RE
+from appeal_agent.agent.outputs import citations
 from appeal_agent.agent.policy import parse_plan
 from appeal_agent.agent.prompts import TASK_PROMPT, system_prompt
 from appeal_agent.agent.skills import load_skills
@@ -230,9 +230,7 @@ def evals_router(get_store: Callable[[], Store]) -> APIRouter:
             case = cases.load_case(i["case_id"])
             letter_in, note, plan_md = cases.read_inputs(case)
             by_id = {s.chunk_id: s for s in parse_plan(plan_md, case.plan_id)}
-            cited = [
-                by_id[c] for c in dict.fromkeys(CITATION_RE.findall(i["letter"])) if c in by_id
-            ]
+            cited = [by_id[c] for c in dict.fromkeys(citations(i["letter"])) if c in by_id]
             label = labels.get(i["run_id"])
             items.append(
                 CalibrationItem(

@@ -5,7 +5,7 @@ import remarkBreaks from "remark-breaks";
 import remarkGfm from "remark-gfm";
 
 import { cn } from "@/lib/utils";
-import { CITATION_RE } from "@/lib/format";
+import { CITATION_RE, idsIn } from "@/lib/format";
 
 /** Clickable plan citation: jumps to the section in the plan document. */
 export function CitationChip({
@@ -42,7 +42,12 @@ export function Markdown({
   onCite?: (chunkId: string) => void;
   className?: string;
 }) {
-  const linked = text.replace(CITATION_RE, (_, id: string) => `[${id}](#cite-${id})`);
+  // One chip per chunk ID, also for brackets that list several: [a, b] becomes two chips.
+  const linked = text.replace(CITATION_RE, (_, inner: string) =>
+    idsIn(inner)
+      .map((id) => `[${id}](#cite-${id})`)
+      .join(" "),
+  );
   return (
     <div className={cn("md text-sm", className)}>
       <ReactMarkdown

@@ -18,7 +18,7 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from appeal_agent import cases
 from appeal_agent.agent.loop import Complete, openai_complete
-from appeal_agent.agent.outputs import CITATION_RE
+from appeal_agent.agent.outputs import citations
 from appeal_agent.agent.policy import parse_plan
 from appeal_agent.config import model as model_for_role
 from appeal_agent.config import settings
@@ -123,7 +123,7 @@ def build_prompt(case_id: str, letter: str) -> str:
     case = cases.load_case(case_id)
     denial_letter, note, plan_md = cases.read_inputs(case)
     by_id = {s.chunk_id: s for s in parse_plan(plan_md, case.plan_id)}
-    cited = list(dict.fromkeys(CITATION_RE.findall(letter)))
+    cited = list(dict.fromkeys(citations(letter)))
     parts = []
     for cid in cited:
         s = by_id.get(cid)

@@ -222,3 +222,28 @@ def test_findings_schema_has_procedural_clauses_and_checklist():
         ],
     )
     assert f.cited_ids()[-2:] == ["ppo-10.2", "ppo-6.1"]
+
+
+@pytest.mark.parametrize(
+    ("text", "ids"),
+    [
+        ("Covered [ppo-6.4].", ["ppo-6.4"]),
+        ("Two rules [hmo-4.4, hmo-6.1] apply.", ["hmo-4.4", "hmo-6.1"]),
+        ("Two rules [hmo-4.4; hmo-6.1] apply.", ["hmo-4.4", "hmo-6.1"]),
+        ("Criterion (d) [hmo-5.3(d)] applies.", ["hmo-5.3"]),
+        ("[Your phone number] and [To be added: records] aren't citations.", []),
+        ("Mixed [epo-8.2] then [epo-8.5, epo-10.1].", ["epo-8.2", "epo-8.5", "epo-10.1"]),
+    ],
+)
+def test_citations_parse_lists_and_subsections(text, ids):
+    from appeal_agent.agent.outputs import citations
+
+    assert citations(text) == ids
+
+
+def test_letter_guard_checks_every_id_in_a_citation_list():
+    from appeal_agent.agent.outputs import AppealLetter, unretrieved
+
+    letter = AppealLetter(letter="I appeal. " * 25 + "The rules [ppo-6.4, ppo-7.9] apply.")
+    assert letter.cited_ids() == ["ppo-6.4", "ppo-7.9"]
+    assert unretrieved(letter.cited_ids(), {"ppo-6.4"}) == ["ppo-7.9"]

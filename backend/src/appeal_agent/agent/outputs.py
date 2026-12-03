@@ -10,7 +10,16 @@ from appeal_agent.domain import EVIDENCE, DenialType
 
 EvidenceId = Literal[tuple(e.id for e in EVIDENCE)]  # type: ignore[valid-type]
 
-CITATION_RE = re.compile(r"\[([a-z]+-\d+\.\d+)\]")
+# A citation bracket holds one or more chunk IDs, optionally with a subsection letter:
+# [ppo-6.4], [ppo-4.4, ppo-6.1], [ppo-4.4; ppo-6.1], [hmo-5.3(d)].
+_ID = r"[a-z]+-\d+\.\d+(?:\([a-z0-9]+\))?"
+CITATION_RE = re.compile(rf"\[({_ID}(?:\s*[,;]\s*{_ID})*)\]")
+CHUNK_ID_RE = re.compile(r"([a-z]+-\d+\.\d+)(?:\([a-z0-9]+\))?")
+
+
+def citations(text: str) -> list[str]:
+    """Every chunk ID cited in the text, in order (subsection letters dropped)."""
+    return [cid for inner in CITATION_RE.findall(text) for cid in CHUNK_ID_RE.findall(inner)]
 
 
 class MissingEvidence(BaseModel):
@@ -127,7 +136,7 @@ class AppealLetter(BaseModel):
     )
 
     def cited_ids(self) -> list[str]:
-        return CITATION_RE.findall(self.letter)
+        return citations(self.letter)
 
 
 def unretrieved(cited: list[str], retrieved: set[str]) -> list[str]:

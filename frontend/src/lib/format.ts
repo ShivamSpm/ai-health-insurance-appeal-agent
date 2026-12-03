@@ -1,10 +1,19 @@
 import type { RunStatus } from "./api";
 
 // Plan citations look like [hmo-4.1]; the agent may only cite sections it retrieved.
-export const CITATION_RE = /\[([a-z]+-\d+\.\d+)\]/g;
+// A citation bracket holds one or more chunk IDs, optionally with a subsection letter:
+// [ppo-6.4], [ppo-4.4, ppo-6.1], [ppo-4.4; ppo-6.1], [hmo-5.3(d)]. Same rule as the backend.
+const ID = String.raw`[a-z]+-\d+\.\d+(?:\([a-z0-9]+\))?`;
+export const CITATION_RE = new RegExp(String.raw`\[(${ID}(?:\s*[,;]\s*${ID})*)\]`, "g");
+const CHUNK_ID_RE = /([a-z]+-\d+\.\d+)(?:\([a-z0-9]+\))?/g;
+
+/** The chunk IDs inside one citation bracket's contents. */
+export function idsIn(inner: string): string[] {
+  return [...inner.matchAll(CHUNK_ID_RE)].map((m) => m[1]);
+}
 
 export function citedIds(text: string | null | undefined): string[] {
-  return [...new Set([...(text ?? "").matchAll(CITATION_RE)].map((m) => m[1]))];
+  return [...new Set([...(text ?? "").matchAll(CITATION_RE)].flatMap((m) => idsIn(m[1])))];
 }
 
 export function sectionNumber(chunkId: string): string {
