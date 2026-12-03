@@ -34,7 +34,9 @@ class Findings(BaseModel):
         description="Chunk IDs (<plan>-<section number>) of the substantive plan sections the "
         "appeal's main argument depends on, usually one to three: the specific criterion, "
         "exception or protection that decides whether the claim should be paid, and any "
-        "section that argument cannot stand without. Not every section you cite: leave out "
+        "section that argument cannot stand without. If the denial is ambiguous, include the "
+        "deciding section for each reading, even a general rule. Not every section you cite: "
+        "leave out "
         "definitions the argument doesn't turn on, the general rule that a relied-on exception "
         "overrides, cost tables, and the appeals procedure (list those sections in "
         "procedural_clause_ids).",
