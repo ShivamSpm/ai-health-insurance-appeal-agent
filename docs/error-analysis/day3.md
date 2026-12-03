@@ -217,7 +217,7 @@ Cases where the agent's answer was defensible and the label was wrong or debatab
 | case-002 | missing_evidence | medical_records, ordering_physician_order | ordering_physician_order (fixed) | The member's ER records are the relevant medical records. See Category 5. |
 | case-014 | missing_evidence | medical_records, ordering_physician_order | ordering_physician_order (fixed) | The member's discharge paperwork from the surgery is the relevant medical record. See Category 5. |
 | case-015 | required_evidence | itemized_bill, provider_coding_letter | + medical_records (fixed) | 8.3 pays the visit only for a separately identifiable evaluation, and the office notes prove it. The agent listed it in 3/3 runs, and the coding checklist names this exact example. |
-| case-040 | required_evidence | eob, itemized_bill, provider_coding_letter | + network_status_proof (fixed) | Under the network reading, 7.1 ties network status to the directory listing for the location. The agent listed it in 3/3 runs. |
+| case-040 | required_evidence | eob, itemized_bill, provider_coding_letter | + network_status_proof (added Day 3, **reversed Day 6**) | Added because 7.1 ties network status to the directory listing. Reversed when the Category 7 rule was adopted: whether the directory listed her is unconfirmed, so it is a "Before you send" check, not missing evidence. |
 | case-014 | contradiction | none | The letter misdescribes Section 6.1 (fixed) | See Category 11. |
 | case-025 | contradiction | none | The letter cites a per-day unit maximum the plan doesn't have (fixed) | See Category 11. |
 | case-034 | contradiction | none | The letter says the plan requires a home sleep test first (fixed) | See Category 11. |

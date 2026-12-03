@@ -77,9 +77,10 @@ def test_also_counts_as_links_are_valid():
 def test_added_required_is_missing_and_keeps_member_notes():
     # Items added after the dataset was frozen don't change what the member has.
     by_id = {c.case_id: c.labels for c in CASES}
-    for case_id, item in [("case-015", "medical_records"), ("case-040", "network_status_proof")]:
-        lb = by_id[case_id]
-        assert item in lb.required_evidence and item in lb.missing_evidence, case_id
+    lb = by_id["case-015"]
+    assert "medical_records" in lb.required_evidence and "medical_records" in lb.missing_evidence
+    # case-040's Day 3 addition was reversed on Day 6 (an unconfirmed fact is a check).
+    assert "network_status_proof" not in by_id["case-040"].required_evidence
     assert by_id["case-015"].member_has == ["ordering_physician_order"]
     assert by_id["case-040"].member_has == [
         "letter_of_medical_necessity",

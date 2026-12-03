@@ -656,16 +656,16 @@ HARD: list[Scenario] = [
         clauses=["7.1", "8.2"],
         # One rule under both readings: the insurer applied 7.2, possibly to a wrong provider ID.
         denial_basis=["7.2"],
-        # The directory listing for the second location is the proof for the network
-        # reading (7.1), from the Day 3 analysis.
-        added_required=["network_status_proof"],
+        # No network_status_proof: whether the directory listed her at the second location
+        # is unconfirmed, so it's a "Before you send" check, not missing evidence (Day 6,
+        # reversing the Day 3 addition to match the Category 7 rule).
         cites_section=False,
         story="Dr. Achebe has been their primary care doctor for three years. She recently "
         "started seeing patients two days a week at a second clinic across town, and this "
         "visit was at the new location.",
         notes="Could be a true network issue (7.1 ties status to location) or a billing "
-        "error (wrong provider ID, 8.2). Both are plausible. network_status_proof (the "
-        "directory listing for the second location) supports the network reading.",
+        "error (wrong provider ID, 8.2). Both are plausible. Whether the directory listed "
+        "her at the second location is unknown, so checking it is a before-you-send item.",
     ),
     Scenario(
         key="amb-coding-or-mn",
