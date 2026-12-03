@@ -100,7 +100,11 @@ export function EvalCompare({ a, b }: { a: string; b: string }) {
         <p className="mb-2 text-xs text-muted-foreground">
           Quality metrics whose mean across passes moved for a case.
         </p>
-        {changes.length === 0 ? (
+        {data.a.heldout || data.b.heldout ? (
+          <p className="text-sm text-muted-foreground">
+            Hidden: a held-out eval shows only its metrics.
+          </p>
+        ) : changes.length === 0 ? (
           <p className="text-sm text-muted-foreground">No case-level changes.</p>
         ) : (
           <div className="overflow-hidden rounded-xl border bg-background">

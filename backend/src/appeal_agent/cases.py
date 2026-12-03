@@ -1,4 +1,8 @@
-"""Case inputs: the 40 dataset cases, plus cases created in the UI.
+"""Case inputs: the 40 dataset (dev) cases, the held-out cases, and cases created in the UI.
+
+Held-out cases (data/heldout/held-NNN) are only for measuring at milestones. The
+tools show their metrics and failure counts, never their per-case results, and the
+inbox doesn't list them (see docs/PLAN.md).
 
 A user case is a pasted denial letter and member note against one of the
 existing plans. It is stored as files, like a dataset case, but in a
@@ -15,6 +19,7 @@ from appeal_agent.config import DATA_DIR, REPO_ROOT, settings
 from appeal_agent.domain import CaseInputs
 
 DATASET_ID_RE = re.compile(r"^case-\d{3}$")
+HELDOUT_ID_RE = re.compile(r"^held-\d{3}$")
 USER_ID_RE = re.compile(r"^user-[0-9a-f]{8}$")
 SERVICE_RE = re.compile(r"^\|\s*Service\s*\|\s*(.+?)\s*\|\s*$", re.M)
 
@@ -33,6 +38,22 @@ def dataset_case_ids() -> list[str]:
     return sorted(p.name for p in (DATA_DIR / "cases").iterdir() if DATASET_ID_RE.match(p.name))
 
 
+def heldout_case_ids() -> list[str]:
+    root = DATA_DIR / "heldout"
+    if not root.exists():
+        return []
+    return sorted(p.name for p in root.iterdir() if HELDOUT_ID_RE.match(p.name))
+
+
+def is_heldout(case_id: str) -> bool:
+    return bool(HELDOUT_ID_RE.match(case_id))
+
+
+def labeled_case_dir(case_id: str) -> Path:
+    """The folder of a dev or held-out case (both have labels)."""
+    return DATA_DIR / ("heldout" if is_heldout(case_id) else "cases") / case_id
+
+
 def user_case_ids() -> list[str]:
     root = user_cases_dir()
     if not root.exists():
@@ -46,8 +67,8 @@ def source(case_id: str) -> str:
 
 def load_case(case_id: str) -> CaseInputs:
     """The agent's inputs for a case. Paths are relative to DATA_DIR, or absolute."""
-    if DATASET_ID_RE.match(case_id):
-        path = DATA_DIR / "cases" / case_id / "case.json"
+    if DATASET_ID_RE.match(case_id) or HELDOUT_ID_RE.match(case_id):
+        path = labeled_case_dir(case_id) / "case.json"
         if path.exists():
             return CaseInputs.model_validate_json(path.read_text(encoding="utf-8"))
     elif USER_ID_RE.match(case_id):

@@ -81,16 +81,19 @@ def _member_has(rng: random.Random, s: Scenario, required: list[str]) -> list[st
     return [e.id for e in EVIDENCE if e.id in has]
 
 
-def build_cases(seed: int = SEED) -> list[Case]:
+def build_cases(
+    seed: int = SEED, scenarios: list[Scenario] | None = None, prefix: str = "case"
+) -> list[Case]:
+    """The dev cases by default; the held-out set passes its own scenarios, seed and prefix."""
     rng = random.Random(seed)
-    scenarios = list(SCENARIOS)
+    scenarios = list(SCENARIOS if scenarios is None else scenarios)
     rng.shuffle(scenarios)  # so case IDs don't reveal the case type
     first_names = rng.sample(FIRST_NAMES, len(scenarios))
     last_names = rng.sample(LAST_NAMES, len(scenarios))
 
     cases = []
     for i, s in enumerate(scenarios):
-        case_id = f"case-{i + 1:03d}"
+        case_id = f"{prefix}-{i + 1:03d}"
         plan = PLANS[s.plan]
         notice_date = _weekday_between(rng, date(2026, 7, 1), date(2026, 10, 9))
         service_date = notice_date - timedelta(days=rng.randint(12, 45))

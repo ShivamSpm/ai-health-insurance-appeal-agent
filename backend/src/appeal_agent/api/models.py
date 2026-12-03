@@ -163,6 +163,8 @@ class EvalSummary(BaseModel):
     git_sha: str | None
     prompt_hash: str | None
     labels_hash: str | None
+    # Held-out evals show metrics only: no per-case rows, failures or case-level changes.
+    heldout: bool = False
 
 
 class EvalCaseRun(BaseModel):

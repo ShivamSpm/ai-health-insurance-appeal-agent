@@ -7,13 +7,27 @@ from pathlib import Path
 
 from appeal_agent.agent.policy import parse_plan
 from appeal_agent.config import DATA_DIR, REPO_ROOT, settings
-from appeal_agent.evals.harness import load_labels
+from appeal_agent.evals.harness import is_heldout_eval, load_labels
 from appeal_agent.evals.metrics import METRICS, METRICS_BY_NAME, Metric
 from appeal_agent.store import Store
 
 AMBIGUITY_PRECISION = Metric("ambiguity_precision", "Ambiguity flags that were correct", True)
 # Report order: the derived ambiguity precision sits next to its recall.
 REPORT_METRICS = [*METRICS[:3], AMBIGUITY_PRECISION, *METRICS[3:]]
+
+
+class HeldOutHidden(Exception):
+    """Per-case results of a held-out eval are not shown (see docs/PLAN.md)."""
+
+    def __init__(self, eval_id: str):
+        super().__init__(
+            f"{eval_id} includes held-out cases, so only its metrics and failure counts are "
+            "shown. Per-case results, failures and tallies stay hidden."
+        )
+
+
+def heldout(eval_id: str, store: Store) -> bool:
+    return is_heldout_eval(json.loads(store.get_eval(eval_id)["case_ids"]))
 
 
 def _fmt(metric: Metric, value: float | None) -> str:
@@ -82,6 +96,29 @@ def render_report(eval_id: str, store: Store) -> str:
         m = METRICS_BY_NAME[r["metric"]]
         if _is_failure(m, r["value"]):
             fails[r["case_id"]][m.name] = fails[r["case_id"]].get(m.name, 0) + 1
+    if is_heldout_eval(case_ids):
+        # Held-out: counts only, without case IDs, so failures can't be traced to a case.
+        per_metric: dict[str, list[int]] = defaultdict(list)
+        for by_metric in fails.values():
+            for name, n in by_metric.items():
+                per_metric[name].append(n)
+        lines += [
+            "",
+            "## Failure counts (held-out)",
+            "",
+            "Held-out set: per-case results are hidden. For each metric, the number of cases "
+            f"that failed it in at least one pass, and the failed runs out of {n_runs}.",
+            "",
+            "| Metric | Cases failing | Failed runs |",
+            "|---|---|---|",
+        ]
+        for m in REPORT_METRICS:
+            if ns := per_metric.get(m.name):
+                lines.append(f"| `{m.name}` | {len(ns)} / {len(case_ids)} | {sum(ns)} |")
+        if not per_metric:
+            lines.append("| (none) | | |")
+        lines.append("")
+        return "\n".join(lines)
     lines += [
         "",
         "## Cases with failures",
@@ -152,6 +189,9 @@ def compare(eval_a: str, eval_b: str, store: Store) -> str:
                 acc[(r["case_id"], r["metric"])].append(r["value"])
         return {k: sum(v) / len(v) for k, v in acc.items()}
 
+    if heldout(eval_a, store) or heldout(eval_b, store):
+        lines += ["", "Case-level changes are hidden for held-out evals."]
+        return "\n".join(lines)
     ra, rb = rates(eval_a), rates(eval_b)
     moved = sorted((k, ra[k], rb[k]) for k in ra.keys() & rb.keys() if abs(ra[k] - rb[k]) > 1e-9)
     lines += ["", "Case-level changes (mean score per case across passes):", ""]
@@ -162,6 +202,8 @@ def compare(eval_a: str, eval_b: str, store: Store) -> str:
 
 
 def failures(eval_id: str, metric_name: str, store: Store) -> str:
+    if heldout(eval_id, store):
+        raise HeldOutHidden(eval_id)
     metric = METRICS_BY_NAME[metric_name]
     rows = [r for r in store.eval_results(eval_id, metric_name) if _is_failure(metric, r["value"])]
     lines = [f"{len(rows)} failing runs for `{metric_name}` ({metric.description})", ""]
@@ -223,6 +265,8 @@ def _item_counts(rows, key) -> dict[str, tuple[int, set, Counter]]:
 
 def tally(eval_id: str, metric_name: str, store: Store) -> str:
     """Count the most common wrong answers for a metric. Counting only; no interpretation."""
+    if heldout(eval_id, store):
+        raise HeldOutHidden(eval_id)
     metric = METRICS_BY_NAME[metric_name]
     rows = [r for r in store.eval_results(eval_id, metric_name) if _is_failure(metric, r["value"])]
     n_cases = len({r["case_id"] for r in rows})

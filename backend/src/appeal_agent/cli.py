@@ -16,14 +16,22 @@ uv run appeal-agent openapi > ../frontend/openapi.json
 
 import argparse
 import json
+import re
 import sys
 import textwrap
 
 from appeal_agent.agent.loop import run_case
 from appeal_agent.config import model
-from appeal_agent.evals.harness import run_eval, score_eval
+from appeal_agent.evals.harness import all_case_ids, is_heldout_eval, run_eval, score_eval
 from appeal_agent.evals.metrics import METRICS
-from appeal_agent.evals.report import compare, failures, render_report, tally, write_report
+from appeal_agent.evals.report import (
+    HeldOutHidden,
+    compare,
+    failures,
+    render_report,
+    tally,
+    write_report,
+)
 from appeal_agent.store import Store
 
 
@@ -137,7 +145,11 @@ def _known_eval(store: Store, eval_id: str) -> bool:
 
 def cmd_eval_run(args) -> int:
     store = Store()
-    eval_id = run_eval(args.name, store, args.model, args.cases, args.repeats, args.concurrency)
+    case_ids = args.cases or all_case_ids(args.case_set)
+    if not case_ids:
+        print(f"No cases in the {args.case_set} set.")
+        return 1
+    eval_id = run_eval(args.name, store, args.model, case_ids, args.repeats, args.concurrency)
     path = write_report(eval_id, store)
     print(f"\n{render_report(eval_id, store)}\nReport written to {path}")
     return 0
@@ -172,7 +184,11 @@ def cmd_eval_failures(args) -> int:
     store = Store()
     if not _known_eval(store, args.eval_id):
         return 1
-    print((tally if args.tally else failures)(args.eval_id, args.metric, store))
+    try:
+        print((tally if args.tally else failures)(args.eval_id, args.metric, store))
+    except HeldOutHidden as e:
+        print(e)
+        return 1
     return 0
 
 
@@ -185,7 +201,13 @@ def cmd_eval_judge(args) -> int:
     judge = args.model or judge_model()
     letters = eval_letters(args.eval_id, store, args.passes)
     print(f"Judging {len(letters)} letters with {judge} (rubric {RUBRIC_HASH}) ...")
-    stats = judge_many(letters, store, judge)
+    progress = print
+    if is_heldout_eval([case_id for case_id, _ in letters]):
+        # Don't tie a verdict to a held-out case ID.
+        def progress(line: str) -> None:
+            print(re.sub(r"held-\d{3}", "held-out case", line))
+
+    stats = judge_many(letters, store, judge, progress=progress)
     print(
         f"{stats['judged']} judged, {stats['cached']} from cache, {stats['failed']} failed; "
         f"new cost ${stats['cost_usd']:.4f}"
@@ -291,7 +313,15 @@ def main() -> int:
     p = esub.add_parser("run", help="Run cases (repeated) and score them.")
     p.add_argument("--name", required=True, help="Short label, e.g. 'baseline'.")
     p.add_argument("--model", help="Model ID (default: [models].agent in config.toml).")
-    p.add_argument("--cases", nargs="+", help="Case IDs (default: all cases).")
+    cases_arg = p.add_mutually_exclusive_group()
+    cases_arg.add_argument("--cases", nargs="+", help="Case IDs (default: every case in --set).")
+    cases_arg.add_argument(
+        "--set",
+        dest="case_set",
+        choices=["dev", "heldout"],
+        default="dev",
+        help="dev (the 40 cases; default) or heldout (milestones only; per-case results hidden).",
+    )
     p.add_argument("--repeats", type=int, help="Passes per case (default: config).")
     p.add_argument("--concurrency", type=int, help="Parallel runs (default: config).")
     p.set_defaults(func=cmd_eval_run)

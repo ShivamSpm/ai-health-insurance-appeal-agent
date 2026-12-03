@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { api, type EvalSummary } from "@/lib/api";
@@ -31,8 +32,8 @@ export function EvalList() {
         <div>
           <h1 className="text-xl font-semibold tracking-tight">Evals</h1>
           <p className="text-sm text-muted-foreground">
-            Each eval runs every case several times and scores the runs against the labels. Pick
-            two to compare (the first is the baseline).
+            Each eval runs every case several times and scores the runs against the labels. Pick two
+            to compare (the first is the baseline).
           </p>
         </div>
         <Button
@@ -79,6 +80,11 @@ export function EvalList() {
                   <Link href={`/evals/${e.id}`} className="font-medium hover:underline">
                     {e.name}
                   </Link>
+                  {e.heldout && (
+                    <Badge variant="outline" className="ml-2 h-4 px-1 text-[10px]">
+                      held-out
+                    </Badge>
+                  )}
                   <div className="font-mono text-[11px] text-muted-foreground">{e.id}</div>
                 </td>
                 <td className="px-3 py-2">{shortModel(e.model)}</td>

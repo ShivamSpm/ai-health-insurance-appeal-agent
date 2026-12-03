@@ -87,6 +87,8 @@ def create_app(
     app.include_router(evals_router(get_store))
 
     def case_or_404(case_id: str):
+        if cases.is_heldout(case_id):  # never shown or run from the UI
+            raise HTTPException(404, f"No case {case_id}")
         try:
             return cases.load_case(case_id)
         except cases.UnknownCase:

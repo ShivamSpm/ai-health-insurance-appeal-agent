@@ -13,10 +13,12 @@ function MetricsTable({
   metrics,
   selected,
   onSelect,
+  interactive = true,
 }: {
   metrics: MetricStat[];
   selected: string | null;
   onSelect: (name: string) => void;
+  interactive?: boolean;
 }) {
   return (
     <div className="overflow-hidden rounded-xl border bg-background">
@@ -31,7 +33,8 @@ function MetricsTable({
         </thead>
         <tbody>
           {metrics.map((m) => {
-            const clickable = m.higher_is_better !== null && m.name !== "ambiguity_precision";
+            const clickable =
+              interactive && m.higher_is_better !== null && m.name !== "ambiguity_precision";
             return (
               <tr
                 key={m.name}
@@ -198,11 +201,16 @@ function FailureBrowser({
       )}
       <div className="space-y-2">
         {rows.map((r) => (
-          <div key={`${r.case_id}-${r.pass_no}`} className="rounded-lg border bg-background p-3 text-xs">
+          <div
+            key={`${r.case_id}-${r.pass_no}`}
+            className="rounded-lg border bg-background p-3 text-xs"
+          >
             <div className="mb-1 flex flex-wrap items-center gap-2">
               <span className="font-mono font-medium">{r.case_id}</span>
               <span className="text-muted-foreground">pass {r.pass_no}</span>
-              <span className="text-muted-foreground">score {r.value == null ? "n/a" : Math.round(r.value * 100) + "%"}</span>
+              <span className="text-muted-foreground">
+                score {r.value == null ? "n/a" : Math.round(r.value * 100) + "%"}
+              </span>
               <Link href={`/runs/${r.run_id}`} className="ml-auto text-blue-700 hover:underline">
                 Open trace
               </Link>
@@ -265,46 +273,62 @@ export function EvalDetail({ evalId }: { evalId: string }) {
         </p>
       </div>
 
-      <div className="grid gap-4 xl:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
-        <div className="space-y-4">
+      {detail.heldout ? (
+        <div className="max-w-3xl space-y-2">
+          <p className="rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-900">
+            Held-out set: only metrics are shown. Per-case scores, failures and traces stay hidden
+            so these cases can&apos;t shape later fixes. Failure counts per metric are in the
+            Markdown report.
+          </p>
           <MetricsTable
             metrics={detail.metrics}
-            selected={selected}
-            onSelect={(name) => {
-              setMetric(name);
-              setCaseId(null);
-            }}
+            selected={null}
+            onSelect={() => {}}
+            interactive={false}
           />
-          <div>
-            <h2 className="mb-2 text-sm font-semibold">Cases × metrics</h2>
-            <p className="mb-2 text-xs text-muted-foreground">
-              Mean across passes. Click a cell to see that case&apos;s failing runs.
-            </p>
-            <CaseGrid
-              detail={detail}
-              onPick={(m, c) => {
-                setMetric(m);
-                setCaseId(c);
+        </div>
+      ) : (
+        <div className="grid gap-4 xl:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
+          <div className="space-y-4">
+            <MetricsTable
+              metrics={detail.metrics}
+              selected={selected}
+              onSelect={(name) => {
+                setMetric(name);
+                setCaseId(null);
               }}
             />
-          </div>
-        </div>
-        <div className="xl:sticky xl:top-4 xl:max-h-[calc(100vh-2rem)] xl:self-start xl:overflow-y-auto">
-          <div className="rounded-xl border bg-background p-4">
-            {selected ? (
-              <FailureBrowser
-                key={selected}
-                evalId={detail.id}
-                metric={selected}
-                caseId={caseId}
-                onClearCase={() => setCaseId(null)}
+            <div>
+              <h2 className="mb-2 text-sm font-semibold">Cases × metrics</h2>
+              <p className="mb-2 text-xs text-muted-foreground">
+                Mean across passes. Click a cell to see that case&apos;s failing runs.
+              </p>
+              <CaseGrid
+                detail={detail}
+                onPick={(m, c) => {
+                  setMetric(m);
+                  setCaseId(c);
+                }}
               />
-            ) : (
-              <p className="text-sm text-muted-foreground">Every metric is perfect.</p>
-            )}
+            </div>
+          </div>
+          <div className="xl:sticky xl:top-4 xl:max-h-[calc(100vh-2rem)] xl:self-start xl:overflow-y-auto">
+            <div className="rounded-xl border bg-background p-4">
+              {selected ? (
+                <FailureBrowser
+                  key={selected}
+                  evalId={detail.id}
+                  metric={selected}
+                  caseId={caseId}
+                  onClearCase={() => setCaseId(null)}
+                />
+              ) : (
+                <p className="text-sm text-muted-foreground">Every metric is perfect.</p>
+              )}
+            </div>
           </div>
         </div>
-      </div>
+      )}
     </div>
   );
 }

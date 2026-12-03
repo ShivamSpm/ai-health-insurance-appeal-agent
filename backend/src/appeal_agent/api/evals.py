@@ -39,7 +39,7 @@ from appeal_agent.api.models import (
 )
 from appeal_agent.dataset.plans import PLANS
 from appeal_agent.evals import calibration
-from appeal_agent.evals.harness import load_labels
+from appeal_agent.evals.harness import is_heldout_eval, load_labels
 from appeal_agent.evals.judge import CRITERIA
 from appeal_agent.evals.report import REPORT_METRICS, _is_failure, tally
 from appeal_agent.store import Store
@@ -61,6 +61,7 @@ def _summary(row: sqlite3.Row) -> EvalSummary:
         git_sha=row["git_sha"],
         prompt_hash=row["prompt_hash"],
         labels_hash=row["labels_hash"],
+        heldout=is_heldout_eval(json.loads(row["case_ids"])),
     )
 
 
@@ -120,6 +121,8 @@ def evals_router(get_store: Callable[[], Store]) -> APIRouter:
                 )
             )
         ma, mb = _case_means(store, a), _case_means(store, b)
+        if _summary(ra).heldout or _summary(rb).heldout:
+            ma, mb = {}, {}  # held-out: no case-level changes
         changes = []
         for key in sorted(ma.keys() & mb.keys()):
             m = METRIC_BY_NAME.get(key[1])
@@ -151,6 +154,13 @@ def evals_router(get_store: Callable[[], Store]) -> APIRouter:
             for m in REPORT_METRICS
             if m.name in summary
         ]
+        if _summary(row).heldout:  # metrics only
+            return EvalDetail(
+                **_summary(row).model_dump(),
+                skill_hashes=json.loads(row["skill_hashes"] or "{}"),
+                metrics=metrics,
+                cases=[],
+            )
         means = _case_means(store, eval_id)
         runs = defaultdict(list)
         for item in store.eval_items(eval_id):
@@ -184,7 +194,8 @@ def evals_router(get_store: Callable[[], Store]) -> APIRouter:
 
     @router.get("/api/evals/{eval_id}/failures")
     def eval_failures(eval_id: str, store: StoreDep, metric: str = Query()) -> EvalFailures:
-        eval_or_404(store, eval_id)
+        if _summary(eval_or_404(store, eval_id)).heldout:
+            raise HTTPException(403, "Per-case failures of a held-out eval are hidden.")
         m = METRIC_BY_NAME.get(metric)
         if m is None or metric == "ambiguity_precision":  # derived; no per-case rows
             raise HTTPException(400, f"No per-case metric {metric}")

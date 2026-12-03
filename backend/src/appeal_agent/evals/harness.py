@@ -23,26 +23,33 @@ from appeal_agent.agent.loop import (
 )
 from appeal_agent.agent.outputs import Findings
 from appeal_agent.agent.skills import load_skills
-from appeal_agent.config import DATA_DIR, model, settings
+from appeal_agent.cases import dataset_case_ids, heldout_case_ids, is_heldout, labeled_case_dir
+from appeal_agent.config import model, settings
 from appeal_agent.dataset.schema import CaseLabels
 from appeal_agent.evals.judge import cached_verdict
 from appeal_agent.evals.metrics import METRICS, RunView, score_case
 from appeal_agent.store import Store
 
 
-def all_case_ids() -> list[str]:
-    return sorted(p.name for p in (DATA_DIR / "cases").iterdir() if p.is_dir())
+def all_case_ids(case_set: str = "dev") -> list[str]:
+    """The dev cases (the default), or the held-out cases."""
+    return heldout_case_ids() if case_set == "heldout" else dataset_case_ids()
+
+
+def is_heldout_eval(case_ids: list[str]) -> bool:
+    """An eval that includes any held-out case: its per-case results stay hidden."""
+    return any(is_heldout(c) for c in case_ids)
 
 
 def load_labels(case_id: str) -> CaseLabels:
-    path = DATA_DIR / "cases" / case_id / "labels.json"
+    path = labeled_case_dir(case_id) / "labels.json"
     return CaseLabels.model_validate_json(path.read_text(encoding="utf-8"))
 
 
 def labels_hash(case_ids: list[str]) -> str:
     h = hashlib.sha256()
     for cid in sorted(case_ids):
-        h.update((DATA_DIR / "cases" / cid / "labels.json").read_bytes())
+        h.update((labeled_case_dir(cid) / "labels.json").read_bytes())
     return h.hexdigest()[:12]
 
 
