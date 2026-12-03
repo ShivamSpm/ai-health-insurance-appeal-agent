@@ -5,7 +5,7 @@ description: Build the case for appealing a denial caused by how a claim was cod
 
 # Coding error appeal
 
-A coding denial usually means the service was fine but the claim described it wrong. The fix is normally a **corrected claim** from the provider; the member's appeal supports it and asks that the member not be billed meanwhile.
+A coding denial usually means the service was fine but the claim described it wrong. The fix is normally a **corrected claim** from the provider. Asking the provider for it is a `before_you_send` step for the member; the letter asks the insurer to process the corrected claim when it arrives and not to bill the member meanwhile. Don't write that the member has already asked the provider unless the documents say so.
 
 ## 1. Read the plan's claims and coding rules
 
