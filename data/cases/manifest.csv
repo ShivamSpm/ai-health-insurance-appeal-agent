@@ -38,4 +38,4 @@ case-036,mn-biologic-step,ppo,,medical_necessity,ppo-5.2,ppo-5.2,letter_of_medic
 case-037,amb-coding-or-mn,epo,ambiguous,coding_error|medical_necessity,epo-8.2|epo-5.1,epo-8.2|epo-5.1,diagnostic_test_results|corrected_claim,2026-10-01,2026-12-30,True
 case-038,pa-urgent-pet,epo,,prior_authorization,epo-6.3,epo-6.1,medical_records|ordering_physician_order|urgency_documentation,2026-07-14,2026-10-12,True
 case-039,oon-behavioral-wait,hmo,,out_of_network,hmo-7.4,hmo-7.2,pcp_referral|network_adequacy_evidence|eob,2026-08-28,2026-10-27,True
-case-040,amb-oon-or-coding,hmo,ambiguous,out_of_network|coding_error,hmo-7.1|hmo-8.2,hmo-7.2,itemized_bill,2026-07-08,2026-09-06,True
+case-040,amb-oon-or-coding,hmo,ambiguous,out_of_network|coding_error,hmo-7.1|hmo-8.2,hmo-7.2|hmo-8.2,itemized_bill,2026-07-08,2026-09-06,True

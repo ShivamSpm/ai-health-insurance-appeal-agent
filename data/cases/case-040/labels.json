@@ -17,7 +17,8 @@
     "hmo-8.2"
   ],
   "denial_basis_clause_ids": [
-    "hmo-7.2"
+    "hmo-7.2",
+    "hmo-8.2"
   ],
   "required_evidence": [
     "eob",

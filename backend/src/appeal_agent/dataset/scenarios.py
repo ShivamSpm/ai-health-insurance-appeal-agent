@@ -654,8 +654,9 @@ HARD: list[Scenario] = [
         "is not associated with a participating provider in your plan's network.",
         must_mention=[["provider identifier", "rendering provider", "npi"], ["network"]],
         clauses=["7.1", "8.2"],
-        # One rule under both readings: the insurer applied 7.2, possibly to a wrong provider ID.
-        denial_basis=["7.2"],
+        # One section per reading, as the ambiguity rule says: 7.2 for the network reading,
+        # 8.2 for the coding reading (changed on Day 6 from ["7.2"]; see docs/PLAN.md).
+        denial_basis=["7.2", "8.2"],
         # No network_status_proof: whether the directory listed her at the second location
         # is unconfirmed, so it's a "Before you send" check, not missing evidence (Day 6,
         # reversing the Day 3 addition to match the Category 7 rule).

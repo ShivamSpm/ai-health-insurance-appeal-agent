@@ -222,6 +222,7 @@ Cases where the agent's answer was defensible and the label was wrong or debatab
 | case-025 | contradiction | none | The letter cites a per-day unit maximum the plan doesn't have (fixed) | See Category 11. |
 | case-034 | contradiction | none | The letter says the plan requires a home sleep test first (fixed) | See Category 11. |
 | case-020 | denial_basis_clause_id | ppo-6.1 | {ppo-6.1, ppo-5.1} (fixed) | The letter gives two reasons (no prior authorization, and not medically necessary), each a different rule. See Category 3. |
+| case-040 | denial_basis_clause_ids | {hmo-7.2} | {hmo-7.2, hmo-8.2} (changed Day 6) | Ambiguous between a network problem and a billing error. Day 3 view: the insurer applied 7.2 under both readings. On Day 6 the agent listed one section per reading in all 3 final runs, which is what the ambiguity rule asks for; the owner adopted that. |
 
 The field is now `denial_basis_clause_ids`, a list. The names above are the field as it was at baseline.
 
