@@ -14,4 +14,4 @@ Report missing evidence using these vocabulary IDs (the full list is in the `sub
 
 1. **Required** = items the plan's appeals section lists for coding or billing denials + items the denial letter says were missing.
 2. **Has** = items the member already has (the "What I have so far" list in their note). Match by meaning, not exact wording.
-3. **Missing** = required − has.
+3. **Missing** = required − has. Don't list things the member already has. Don't list nice-to-have items as missing unless the plan or the letter calls for them.

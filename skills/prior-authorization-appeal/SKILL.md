@@ -13,7 +13,7 @@ Search the plan for its list of services that require prior authorization. Check
 - Is this service on the list for **this** plan?
 - Are there thresholds (e.g. therapy visits only after a certain number per year)?
 
-If the service wasn't on the list, or was under a threshold, that is the appeal, and it's a contradiction between the letter and the plan.
+If the service wasn't on the list, or was under a threshold, that is the appeal.
 
 ## 2. Look for the exception that fits
 
