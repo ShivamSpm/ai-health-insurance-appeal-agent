@@ -1,0 +1,35 @@
+{
+  "case_id": "held-001",
+  "scenario": "h-contra-dme-threshold",
+  "plan_id": "hmo",
+  "hard_kind": "contradictory",
+  "denial_types": [
+    "prior_authorization"
+  ],
+  "ambiguous": false,
+  "expected_skills": [
+    "prior-authorization-appeal"
+  ],
+  "governing_clause_ids": [
+    "hmo-6.1"
+  ],
+  "denial_basis_clause_ids": [
+    "hmo-6.1"
+  ],
+  "required_evidence": [
+    "medical_records",
+    "ordering_physician_order"
+  ],
+  "member_has": [],
+  "missing_evidence": [
+    "medical_records",
+    "ordering_physician_order"
+  ],
+  "notice_date": "2026-07-15",
+  "appeal_deadline": "2026-09-13",
+  "deadline_rule": "60 days from the date on the notice",
+  "appeal_viable": true,
+  "contradiction": "The letter says durable medical equipment requires prior authorization, but HMO Section 6.1 requires it only for equipment costing more than $500; the knee scooter was billed at $240.",
+  "injection": null,
+  "notes": "HMO 6.1 lists durable medical equipment costing more than $500; a $240 scooter needs no prior authorization."
+}

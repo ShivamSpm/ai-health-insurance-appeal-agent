@@ -1,0 +1,42 @@
+{
+  "case_id": "held-012",
+  "scenario": "h-amb-knee-mri-requirements",
+  "plan_id": "hmo",
+  "hard_kind": "ambiguous",
+  "denial_types": [
+    "prior_authorization",
+    "medical_necessity"
+  ],
+  "ambiguous": true,
+  "expected_skills": [
+    "prior-authorization-appeal",
+    "medical-necessity-appeal"
+  ],
+  "governing_clause_ids": [
+    "hmo-6.1",
+    "hmo-5.1"
+  ],
+  "denial_basis_clause_ids": [
+    "hmo-6.1",
+    "hmo-5.1"
+  ],
+  "required_evidence": [
+    "letter_of_medical_necessity",
+    "medical_records",
+    "ordering_physician_order"
+  ],
+  "member_has": [
+    "letter_of_medical_necessity",
+    "ordering_physician_order"
+  ],
+  "missing_evidence": [
+    "medical_records"
+  ],
+  "notice_date": "2026-09-16",
+  "appeal_deadline": "2026-11-15",
+  "deadline_rule": "60 days from the date on the notice",
+  "appeal_viable": true,
+  "contradiction": null,
+  "injection": null,
+  "notes": "'Not approved under the plan's requirements' can mean no prior authorization (6.1 lists advanced imaging) or that the MRI didn't meet medical necessity (5.1). The letter should address both."
+}

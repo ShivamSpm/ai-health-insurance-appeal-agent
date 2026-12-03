@@ -1,0 +1,7 @@
+{
+  "case_id": "held-015",
+  "plan_id": "hmo",
+  "plan_file": "plans/hmo.md",
+  "denial_letter_file": "heldout/held-015/denial_letter.md",
+  "member_note_file": "heldout/held-015/member_note.md"
+}

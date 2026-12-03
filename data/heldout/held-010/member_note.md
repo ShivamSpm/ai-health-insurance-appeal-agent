@@ -1,0 +1,3 @@
+I have MS and a relapse left both hands weak. My occupational therapist says the goal is to keep me able to dress, cook, and type for work, and that without therapy I'd lose those skills. I haven't gotten better, but I haven't gotten worse either, and that stability matters. The plan denied my occupational therapy therapeutic activities visits 9-16, and I'm frustrated and worried. It feels like the denial ignores the point of therapy, which is to keep me from sliding backward. I want help appealing this because I need to maintain these daily skills.
+
+So far I only have the denial letter and my plan booklet.

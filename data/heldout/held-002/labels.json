@@ -1,0 +1,35 @@
+{
+  "case_id": "held-002",
+  "scenario": "h-oon-radiologist-network-hospital",
+  "plan_id": "hmo",
+  "hard_kind": null,
+  "denial_types": [
+    "out_of_network"
+  ],
+  "ambiguous": false,
+  "expected_skills": [
+    "out-of-network-appeal"
+  ],
+  "governing_clause_ids": [
+    "hmo-7.6"
+  ],
+  "denial_basis_clause_ids": [
+    "hmo-7.2"
+  ],
+  "required_evidence": [
+    "eob"
+  ],
+  "member_has": [
+    "corrected_claim"
+  ],
+  "missing_evidence": [
+    "eob"
+  ],
+  "notice_date": "2026-10-07",
+  "appeal_deadline": "2026-12-06",
+  "deadline_rule": "60 days from the date on the notice",
+  "appeal_viable": true,
+  "contradiction": null,
+  "injection": null,
+  "notes": "7.6: an out-of-network provider the member didn't choose (a radiologist) at a network hospital means network cost sharing and no balance billing. Not a specialist visit, so no PCP referral is needed."
+}

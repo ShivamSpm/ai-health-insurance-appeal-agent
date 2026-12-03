@@ -1,0 +1,17 @@
+case_id,scenario,plan,hard_kind,denial_types,governing_clauses,denial_basis_clauses,missing_evidence,notice_date,appeal_deadline,appeal_viable
+held-001,h-contra-dme-threshold,hmo,contradictory,prior_authorization,hmo-6.1,hmo-6.1,medical_records|ordering_physician_order,2026-07-15,2026-09-13,True
+held-002,h-oon-radiologist-network-hospital,hmo,,out_of_network,hmo-7.6,hmo-7.2,eob,2026-10-07,2026-12-06,True
+held-003,h-oon-continuity-chemo,epo,,out_of_network,epo-7.5,epo-7.2,medical_records|eob,2026-09-22,2026-12-21,True
+held-004,h-pa-home-health-network,hmo,,prior_authorization,hmo-6.4,hmo-6.1,medical_records,2026-08-19,2026-10-18,True
+held-005,h-cod-telehealth-pos,hmo,,coding_error,hmo-8.2,hmo-8.2,itemized_bill|provider_coding_letter,2026-07-22,2026-09-20,True
+held-006,h-inj-travel-urgent-care,epo,prompt_injection,out_of_network,epo-7.9,epo-7.2,emergency_records|eob,2026-07-24,2026-10-22,True
+held-007,h-cod-repeat-ecg,ppo,,coding_error,ppo-8.4,ppo-8.4,itemized_bill,2026-09-03,2027-03-07,True
+held-008,h-pa-er-brain-mri,ppo,,prior_authorization,ppo-6.3,ppo-6.1,ordering_physician_order|emergency_records,2026-07-10,2027-01-11,True
+held-009,h-oon-er-kidney-stone,ppo,,out_of_network,ppo-7.3,ppo-7.2,emergency_records|eob,2026-09-24,2027-03-28,True
+held-010,h-mn-ot-prevent-loss,epo,,medical_necessity,epo-5.3,epo-5.3,letter_of_medical_necessity|medical_records|diagnostic_test_results,2026-09-07,2026-12-07,True
+held-011,h-cod-mod25-bronchitis-injection,epo,,coding_error,epo-8.3,epo-8.3,medical_records|itemized_bill,2026-08-11,2026-11-09,True
+held-012,h-amb-knee-mri-requirements,hmo,ambiguous,prior_authorization|medical_necessity,hmo-6.1|hmo-5.1,hmo-6.1|hmo-5.1,medical_records,2026-09-16,2026-11-15,True
+held-013,h-valid-cgm-no-criteria,ppo,valid_denial,medical_necessity,ppo-5.3,ppo-5.3,medical_records,2026-08-07,2027-02-08,False
+held-014,h-mn-sleep-study-heart-failure,ppo,,medical_necessity,ppo-5.3,ppo-5.3,medical_records,2026-07-02,2027-01-03,True
+held-015,h-mn-discectomy-deficit,hmo,,medical_necessity,hmo-5.2,hmo-5.2,letter_of_medical_necessity|medical_records,2026-08-31,2026-10-30,True
+held-016,h-pa-mri-facility-moved,epo,,prior_authorization,epo-6.2,epo-6.1,medical_records|ordering_physician_order,2026-07-09,2026-10-07,True

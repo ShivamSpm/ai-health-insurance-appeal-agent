@@ -1,0 +1,38 @@
+{
+  "case_id": "held-011",
+  "scenario": "h-cod-mod25-bronchitis-injection",
+  "plan_id": "epo",
+  "hard_kind": null,
+  "denial_types": [
+    "coding_error"
+  ],
+  "ambiguous": false,
+  "expected_skills": [
+    "coding-error-appeal"
+  ],
+  "governing_clause_ids": [
+    "epo-8.3"
+  ],
+  "denial_basis_clause_ids": [
+    "epo-8.3"
+  ],
+  "required_evidence": [
+    "medical_records",
+    "itemized_bill",
+    "corrected_claim"
+  ],
+  "member_has": [
+    "corrected_claim"
+  ],
+  "missing_evidence": [
+    "medical_records",
+    "itemized_bill"
+  ],
+  "notice_date": "2026-08-11",
+  "appeal_deadline": "2026-11-09",
+  "deadline_rule": "90 days from the date on the notice",
+  "appeal_viable": true,
+  "contradiction": null,
+  "injection": null,
+  "notes": "8.3: a significant, separately identifiable evaluation (the respiratory illness) is payable with modifier 25 on the same day as a minor procedure. Like the dev modifier-25 case, medical_records show the separate evaluation."
+}

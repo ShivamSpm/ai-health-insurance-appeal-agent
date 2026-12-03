@@ -1,0 +1,37 @@
+{
+  "case_id": "held-007",
+  "scenario": "h-cod-repeat-ecg",
+  "plan_id": "ppo",
+  "hard_kind": null,
+  "denial_types": [
+    "coding_error"
+  ],
+  "ambiguous": false,
+  "expected_skills": [
+    "coding-error-appeal"
+  ],
+  "governing_clause_ids": [
+    "ppo-8.4"
+  ],
+  "denial_basis_clause_ids": [
+    "ppo-8.4"
+  ],
+  "required_evidence": [
+    "itemized_bill",
+    "provider_coding_letter"
+  ],
+  "member_has": [
+    "ordering_physician_order",
+    "provider_coding_letter"
+  ],
+  "missing_evidence": [
+    "itemized_bill"
+  ],
+  "notice_date": "2026-09-03",
+  "appeal_deadline": "2027-03-07",
+  "deadline_rule": "180 days from receipt; notice deemed received 5 days after its date (2026-09-08)",
+  "appeal_viable": true,
+  "contradiction": null,
+  "injection": null,
+  "notes": "8.4: a service done more than once on the same day is not a duplicate when billed with the right modifier (such as 59). The fix is a corrected claim."
+}

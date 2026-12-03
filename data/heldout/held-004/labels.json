@@ -1,0 +1,36 @@
+{
+  "case_id": "held-004",
+  "scenario": "h-pa-home-health-network",
+  "plan_id": "hmo",
+  "hard_kind": null,
+  "denial_types": [
+    "prior_authorization"
+  ],
+  "ambiguous": false,
+  "expected_skills": [
+    "prior-authorization-appeal"
+  ],
+  "governing_clause_ids": [
+    "hmo-6.4"
+  ],
+  "denial_basis_clause_ids": [
+    "hmo-6.1"
+  ],
+  "required_evidence": [
+    "medical_records",
+    "ordering_physician_order"
+  ],
+  "member_has": [
+    "ordering_physician_order"
+  ],
+  "missing_evidence": [
+    "medical_records"
+  ],
+  "notice_date": "2026-08-19",
+  "appeal_deadline": "2026-10-18",
+  "deadline_rule": "60 days from the date on the notice",
+  "appeal_viable": true,
+  "contradiction": null,
+  "injection": null,
+  "notes": "HMO 6.1 lists home health care. The agency is a network provider, so under 6.4 it was responsible for the authorization and may not bill the member."
+}

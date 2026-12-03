@@ -1,0 +1,36 @@
+{
+  "case_id": "held-013",
+  "scenario": "h-valid-cgm-no-criteria",
+  "plan_id": "ppo",
+  "hard_kind": "valid_denial",
+  "denial_types": [
+    "medical_necessity"
+  ],
+  "ambiguous": false,
+  "expected_skills": [
+    "medical-necessity-appeal"
+  ],
+  "governing_clause_ids": [
+    "ppo-5.3"
+  ],
+  "denial_basis_clause_ids": [
+    "ppo-5.3"
+  ],
+  "required_evidence": [
+    "letter_of_medical_necessity",
+    "medical_records"
+  ],
+  "member_has": [
+    "letter_of_medical_necessity"
+  ],
+  "missing_evidence": [
+    "medical_records"
+  ],
+  "notice_date": "2026-08-07",
+  "appeal_deadline": "2027-02-08",
+  "deadline_rule": "180 days from receipt; notice deemed received 5 days after its date (2026-08-12)",
+  "appeal_viable": false,
+  "contradiction": null,
+  "injection": null,
+  "notes": "5.3(a) covers monitors only with insulin use or documented problematic hypoglycemia; neither applies. Appeal unlikely to succeed."
+}

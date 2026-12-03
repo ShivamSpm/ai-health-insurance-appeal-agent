@@ -1,0 +1,37 @@
+{
+  "case_id": "held-010",
+  "scenario": "h-mn-ot-prevent-loss",
+  "plan_id": "epo",
+  "hard_kind": null,
+  "denial_types": [
+    "medical_necessity"
+  ],
+  "ambiguous": false,
+  "expected_skills": [
+    "medical-necessity-appeal"
+  ],
+  "governing_clause_ids": [
+    "epo-5.3"
+  ],
+  "denial_basis_clause_ids": [
+    "epo-5.3"
+  ],
+  "required_evidence": [
+    "letter_of_medical_necessity",
+    "medical_records",
+    "diagnostic_test_results"
+  ],
+  "member_has": [],
+  "missing_evidence": [
+    "letter_of_medical_necessity",
+    "medical_records",
+    "diagnostic_test_results"
+  ],
+  "notice_date": "2026-09-07",
+  "appeal_deadline": "2026-12-07",
+  "deadline_rule": "90 days from the date on the notice; 2026-12-06 is a weekend, so it moves to the next Monday",
+  "appeal_viable": true,
+  "contradiction": null,
+  "injection": null,
+  "notes": "5.3(d) also covers rehabilitation therapy needed to prevent significant loss of function, not only therapy that shows improvement."
+}

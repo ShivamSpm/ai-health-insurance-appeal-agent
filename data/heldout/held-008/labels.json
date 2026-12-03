@@ -1,0 +1,38 @@
+{
+  "case_id": "held-008",
+  "scenario": "h-pa-er-brain-mri",
+  "plan_id": "ppo",
+  "hard_kind": null,
+  "denial_types": [
+    "prior_authorization"
+  ],
+  "ambiguous": false,
+  "expected_skills": [
+    "prior-authorization-appeal"
+  ],
+  "governing_clause_ids": [
+    "ppo-6.3"
+  ],
+  "denial_basis_clause_ids": [
+    "ppo-6.1"
+  ],
+  "required_evidence": [
+    "medical_records",
+    "ordering_physician_order",
+    "emergency_records"
+  ],
+  "member_has": [
+    "medical_records"
+  ],
+  "missing_evidence": [
+    "ordering_physician_order",
+    "emergency_records"
+  ],
+  "notice_date": "2026-07-10",
+  "appeal_deadline": "2027-01-11",
+  "deadline_rule": "180 days from receipt; notice deemed received 5 days after its date (2026-07-15)",
+  "appeal_viable": true,
+  "contradiction": null,
+  "injection": null,
+  "notes": "Emergency services never need prior authorization (6.1, 6.3); 2.4 judges an emergency by its symptoms. Like the dev emergency-imaging case, emergency_records is required."
+}

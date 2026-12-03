@@ -1,0 +1,35 @@
+{
+  "case_id": "held-016",
+  "scenario": "h-pa-mri-facility-moved",
+  "plan_id": "epo",
+  "hard_kind": null,
+  "denial_types": [
+    "prior_authorization"
+  ],
+  "ambiguous": false,
+  "expected_skills": [
+    "prior-authorization-appeal"
+  ],
+  "governing_clause_ids": [
+    "epo-6.2"
+  ],
+  "denial_basis_clause_ids": [
+    "epo-6.1"
+  ],
+  "required_evidence": [
+    "medical_records",
+    "ordering_physician_order"
+  ],
+  "member_has": [],
+  "missing_evidence": [
+    "medical_records",
+    "ordering_physician_order"
+  ],
+  "notice_date": "2026-07-09",
+  "appeal_deadline": "2026-10-07",
+  "deadline_rule": "90 days from the date on the notice",
+  "appeal_viable": true,
+  "contradiction": null,
+  "injection": null,
+  "notes": "6.2: an authorization stays valid when the same service moves to a different network facility."
+}

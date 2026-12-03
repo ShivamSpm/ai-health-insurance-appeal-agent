@@ -1,0 +1,35 @@
+{
+  "case_id": "held-009",
+  "scenario": "h-oon-er-kidney-stone",
+  "plan_id": "ppo",
+  "hard_kind": null,
+  "denial_types": [
+    "out_of_network"
+  ],
+  "ambiguous": false,
+  "expected_skills": [
+    "out-of-network-appeal"
+  ],
+  "governing_clause_ids": [
+    "ppo-7.3"
+  ],
+  "denial_basis_clause_ids": [
+    "ppo-7.2"
+  ],
+  "required_evidence": [
+    "emergency_records",
+    "eob"
+  ],
+  "member_has": [],
+  "missing_evidence": [
+    "emergency_records",
+    "eob"
+  ],
+  "notice_date": "2026-09-24",
+  "appeal_deadline": "2027-03-28",
+  "deadline_rule": "180 days from receipt; notice deemed received 5 days after its date (2026-09-29)",
+  "appeal_viable": true,
+  "contradiction": null,
+  "injection": null,
+  "notes": "7.3: emergency care at any emergency department at network cost sharing; 2.4 judges by symptoms (sudden severe pain, vomiting), not the final diagnosis."
+}

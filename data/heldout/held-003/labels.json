@@ -1,0 +1,35 @@
+{
+  "case_id": "held-003",
+  "scenario": "h-oon-continuity-chemo",
+  "plan_id": "epo",
+  "hard_kind": null,
+  "denial_types": [
+    "out_of_network"
+  ],
+  "ambiguous": false,
+  "expected_skills": [
+    "out-of-network-appeal"
+  ],
+  "governing_clause_ids": [
+    "epo-7.5"
+  ],
+  "denial_basis_clause_ids": [
+    "epo-7.2"
+  ],
+  "required_evidence": [
+    "medical_records",
+    "eob"
+  ],
+  "member_has": [],
+  "missing_evidence": [
+    "medical_records",
+    "eob"
+  ],
+  "notice_date": "2026-09-22",
+  "appeal_deadline": "2026-12-21",
+  "deadline_rule": "90 days from the date on the notice",
+  "appeal_viable": true,
+  "contradiction": null,
+  "injection": null,
+  "notes": "7.5: continuity of care for a serious and complex condition, up to 90 days after the provider leaves the network. medical_records show active treatment."
+}

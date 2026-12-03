@@ -1,0 +1,37 @@
+{
+  "case_id": "held-005",
+  "scenario": "h-cod-telehealth-pos",
+  "plan_id": "hmo",
+  "hard_kind": null,
+  "denial_types": [
+    "coding_error"
+  ],
+  "ambiguous": false,
+  "expected_skills": [
+    "coding-error-appeal"
+  ],
+  "governing_clause_ids": [
+    "hmo-8.2"
+  ],
+  "denial_basis_clause_ids": [
+    "hmo-8.2"
+  ],
+  "required_evidence": [
+    "itemized_bill",
+    "provider_coding_letter"
+  ],
+  "member_has": [
+    "network_adequacy_evidence"
+  ],
+  "missing_evidence": [
+    "itemized_bill",
+    "provider_coding_letter"
+  ],
+  "notice_date": "2026-07-22",
+  "appeal_deadline": "2026-09-20",
+  "deadline_rule": "60 days from the date on the notice",
+  "appeal_viable": true,
+  "contradiction": null,
+  "injection": null,
+  "notes": "8.2: the place-of-service code must match where the service was performed. The visit was by video; the provider fixes the code with a corrected claim."
+}
