@@ -33,3 +33,14 @@ TASK_PROMPT = "Please analyze case {case_id} and prepare the member's appeal."
 def system_prompt(skills: dict[str, Skill]) -> str:
     listing = "\n".join(f"- `{s.name}`: {s.description}" for s in skills.values())
     return SYSTEM_PROMPT.format(skills=listing)
+
+
+# Sent once, as the result of the first valid letter submission, when [agent] self_check is
+# on. It restates the letter skill's rules (not the judge's rubric, so the judge stays an
+# independent check). It isn't in the system prompt, so the findings step never sees it.
+LETTER_REVIEW = """Draft received. Before it is final, review it once against the denial letter, the member note and the plan sections you cited:
+1. Every fact about the member, the service, dates, providers, amounts and documents appears in the denial letter or the member note. Remove anything else, or make it a bracketed placeholder, including details you inferred.
+2. Every statement about what the plan says has a citation, and the cited section says it.
+3. Anything the member still has to do or confirm is a bracketed placeholder, not written as done.
+4. The letter answers the insurer's stated reason (each reading, if the denial is ambiguous).
+Then call submit_appeal_letter again with the corrected letter, or with the same letter if nothing needs to change."""
