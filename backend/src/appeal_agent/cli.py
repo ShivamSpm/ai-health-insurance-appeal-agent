@@ -3,6 +3,8 @@
 uv run appeal-agent run case-031 [case-005 ...] [--model MODEL_ID]
 uv run appeal-agent trace RUN_ID [--full] [--json]
 uv run appeal-agent runs [--limit 20]
+uv run appeal-agent score-run RUN_ID
+uv run appeal-agent mcp case-031 [--model M]             (MCP server over stdio, for Hermes)
 uv run appeal-agent eval run --name baseline [--model M] [--cases ...] [--repeats N]
 uv run appeal-agent eval score|report EVAL_ID
 uv run appeal-agent eval compare EVAL_A EVAL_B
@@ -133,6 +135,50 @@ def cmd_runs(args) -> int:
             f"{r['id']}  {r['model']:<34} {r['status']:<10} {r['llm_calls']:>3} calls  "
             f"{_money(r['cost_usd'])}"
         )
+    return 0
+
+
+def cmd_mcp(args) -> int:
+    from appeal_agent.mcp_server import serve
+
+    serve(args.case_id, args.model or model("agent"))  # stdout is the MCP channel: no prints
+    return 0
+
+
+# What an external runtime's runs can't show through MCP (the LLM calls happen inside it).
+NOT_VISIBLE_EXTERNALLY = {"skill_routing", "llm_calls", "cost_usd", "latency_s"}
+
+
+def cmd_score_run(args) -> int:
+    from appeal_agent.evals.harness import score_run
+
+    store = Store()
+    try:
+        scores = score_run(args.run_id, store)
+    except ValueError as e:
+        print(e, file=sys.stderr)
+        return 1
+    if scores is None:
+        print(f"No run {args.run_id}", file=sys.stderr)
+        return 1
+    run_settings = json.loads(store.get_run(args.run_id)["settings"] or "{}")
+    external = "runtime" in run_settings  # set by the MCP server, e.g. "hermes"
+    for m in METRICS:
+        sc = scores[m.name]
+        if external and m.name in NOT_VISIBLE_EXTERNALLY:
+            shown = "n/a (not visible through MCP)"
+        elif sc.value is None:
+            shown = "n/a"
+        elif m.is_rate:
+            shown = "PASS" if sc.value == 1 else ("FAIL" if sc.value == 0 else f"{sc.value:.0%}")
+        else:
+            shown = f"{sc.value:g}"
+        detail = ""
+        if m.is_rate and sc.value is not None and sc.value < 1:
+            detail = f"  expected {json.dumps(sc.expected, default=str)}, got " + json.dumps(
+                sc.actual, default=str
+            )
+        print(f"{m.name:<28} {shown}{detail}")
     return 0
 
 
@@ -306,6 +352,21 @@ def main() -> int:
     p = sub.add_parser("runs", help="List recent runs.")
     p.add_argument("--limit", type=int, default=20)
     p.set_defaults(func=cmd_runs)
+
+    p = sub.add_parser("score-run", help="Score one run against its case labels (dev cases).")
+    p.add_argument("run_id")
+    p.set_defaults(func=cmd_score_run)
+
+    p = sub.add_parser(
+        "mcp", help="Serve one case's tools over MCP (stdio) for another runtime, e.g. Hermes."
+    )
+    p.add_argument("case_id")
+    p.add_argument(
+        "--model",
+        help="Label for the model the other runtime uses (default: [models].agent). "
+        "Runs are stored as hermes/<model>.",
+    )
+    p.set_defaults(func=cmd_mcp)
 
     ev = sub.add_parser("eval", help="Run, score and inspect evals.")
     esub = ev.add_subparsers(dest="eval_command", required=True)

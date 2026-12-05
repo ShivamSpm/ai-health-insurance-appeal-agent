@@ -126,6 +126,16 @@ def _run_view(store: Store, case_id: str, run_id: str) -> RunView:
     )
 
 
+def score_run(run_id: str, store: Store) -> dict | None:
+    """Score one stored run against its case labels (dev cases only), or None if unknown."""
+    run = store.get_run(run_id)
+    if run is None:
+        return None
+    if is_heldout(run["case_id"]):
+        raise ValueError("held-out runs are scored only as part of a held-out eval")
+    return score_case(load_labels(run["case_id"]), _run_view(store, run["case_id"], run_id))
+
+
 def _mean(values: list[float]) -> float | None:
     return sum(values) / len(values) if values else None
 
