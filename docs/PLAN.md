@@ -184,7 +184,7 @@ Deliberately hard cases:
 | 3 | Eval harness and baseline run | Write the error analysis |
 | 4 | FastAPI streaming and case workspace UI | Test the flow, give UX feedback |
 | 5 | Eval dashboard and trace view | Hand-label 15 letters for judge calibration |
-| 6 | Skill fixes and model comparison | Fix 2–3 failure types personally; Hermes demo |
+| 6 | Skill fixes and model comparison (done; results in `docs/error-analysis/day6.md`) | Fix 2–3 failure types personally; Hermes demo (deferred; MCP server built, see `docs/hermes-demo.md`) |
 | 7 | Deploy; README with diagram and results | Record a 2-minute demo video |
 
 ## Backlog (agreed, scheduled)

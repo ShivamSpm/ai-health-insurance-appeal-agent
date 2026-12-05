@@ -244,6 +244,8 @@ Behaviors worth keeping. Protect them when making fixes.
 
 ## 6. Fix plan for Day 6
 
+> **Done.** What changed and the results are in [day6.md](day6.md).
+
 Ranked by expected impact / effort. Include the backlog item already scheduled ("Before you send" checklist, from case-040).
 
 | Rank | Fix | Category | Expected metric change | Owner or Claude |
