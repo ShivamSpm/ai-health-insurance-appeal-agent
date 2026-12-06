@@ -38,4 +38,5 @@ A portfolio project the owner is building to get hired at SF AI startups, for **
 - [x] Judged the full baseline: 111 letters, $5.10 in total. Grounded 94%, addresses the reason 100%, no invented facts ~68% (the weakest area; Category 12 and the "Before you send" backlog address it on Day 6).
 - [x] Day 6: Round 1 fixes (Claude's Categories 1, 6, 7, 8, 12 and the "Before you send" checklist; the owner's Categories 4, 9, 10), the contradiction-definition and member-action follow-ups, then a second fix round with a self-check of the first letter draft (`[agent] self_check`). A 16-case held-out set (`data/heldout`, `eval run --set heldout`; metrics only, per-case results hidden) measured before and after. Final: `final-v3` (V4 Pro) and `final-v3-flash` (V4.1 Flash, same quality except contradictions, 4.4x cheaper). Results in `docs/error-analysis/day6.md`.
 - [ ] Hermes demo, deferred: the MCP server (`appeal-agent mcp <case>`) is built and tested; setup in `docs/hermes-demo.md`.
-- [ ] Day 7: README with diagram, results and screenshots; demo video. Deployment deferred (runs locally).
+- [x] Day 7 (Claude's part): README with results, a Mermaid diagram and screenshots (`docs/images/`). Deployment deferred (runs locally).
+- [ ] Day 7 (owner's part): verify the README on GitHub; record the 2-minute demo video.
