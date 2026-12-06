@@ -4,7 +4,7 @@ An agent that turns a denied health insurance claim into a ready-to-review appea
 
 The main focus is **measuring it**: 40 labeled dev cases, a 16-case held-out set, 20+ code-checked metrics, and an LLM judge calibrated against hand labels. Error analysis drove two fix rounds.
 
-![Case workspace: documents, findings with plan citations, the "Before you send" checklist, and the run timeline](docs/images/workspace.png)
+![A stored run replaying: the timeline fills in as the agent reads the documents, loads skills and searches the plan, then the findings appear](docs/images/replay.gif)
 
 ## Results
 
@@ -35,6 +35,30 @@ The held-out cases were written only after the fixes were committed, and their p
 | Cost per case | $0.059 | **$0.014** |
 
 With skills this specific, the cheaper model does almost all the work. The larger model is worth paying for only where judgment is subtle, such as spotting a misstated plan rule.
+
+## Tour
+
+All screenshots come from the review UI running locally, showing the final V4 Pro run of case-031, a prior-authorization denial for an IV infusion.
+
+**1. Case workspace.** On the left, the denial letter, member note and plan. In the middle, the findings: denial type, whether the appeal is worth making, the deadline with its arithmetic, the plan sections the insurer relied on and those the appeal relies on, and the missing evidence. The "Before you send" checklist lists facts the agent couldn't confirm from the documents. On the right, the run timeline with tokens, cache hits and cost.
+
+![Case workspace](docs/images/workspace.png)
+
+**2. The draft letter.** Every statement about the plan carries a clickable citation (`ppo-6.4`) that opens the section. Unknowns such as the address and date are bracketed placeholders. The member edits the draft, and every save is a version with a diff against the agent's draft.
+
+![Draft appeal letter with plan citations](docs/images/letter.png)
+
+**3. Eval dashboard.** One eval is 40 cases × 3 passes. The left side shows every metric with its spread across passes; the right side is the failure browser for the selected metric, with a tally of wrong answers and a link to each failing run's trace.
+
+![Eval dashboard and failure browser](docs/images/evals.png)
+
+**4. Baseline vs final.** Metric deltas between two evals, plus every case whose score moved. The judge rows average all judged letters for each eval, which is why they differ slightly from the pass-1 numbers in the Results table.
+
+![Comparison of the baseline and final evals](docs/images/compare.png)
+
+**5. Trace.** Every model call and tool call in full: the model's messages and reasoning, tool arguments and results, tokens, latency and cost. Two runs of the same case can be compared side by side.
+
+![Trace view](docs/images/trace.png)
 
 ## How it works
 
@@ -74,11 +98,6 @@ flowchart LR
 - **LLM judge** (GLM-5.3, a different model family from the agent). It scores each letter pass/fail on three criteria: grounded, addresses the denial reason, no invented facts. It was calibrated against 15 letters the owner labeled blind first: no-invented-facts agreement started at 79%, below the 80% bar, and the rubric's labeling rules were made explicit after review ([calibration report](evals/calibration/report.md)). Verdicts are cached, so re-scoring is free.
 - **Held-out set.** 16 new scenarios, created after the fix rounds were committed. Only aggregate metrics are visible: held-out cases are hidden from the inbox and the case API, and the failure browser refuses them.
 - **Error analysis.** A failure browser and tally for each metric, so each metric failure can be traced to its trace and letter. The [Day 3 analysis](docs/error-analysis/day3.md) groups the failures into 12 categories, and the fixes target those categories, not individual cases.
-
-<table><tr>
-<td><img src="docs/images/evals.png" alt="Eval dashboard with metrics and a failure browser"></td>
-<td><img src="docs/images/trace.png" alt="Trace view of every model and tool call"></td>
-</tr></table>
 
 ## Key decisions
 
