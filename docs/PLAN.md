@@ -185,7 +185,7 @@ Deliberately hard cases:
 | 4 | FastAPI streaming and case workspace UI | Test the flow, give UX feedback |
 | 5 | Eval dashboard and trace view | Hand-label 15 letters for judge calibration |
 | 6 | Skill fixes and model comparison (done; results in `docs/error-analysis/day6.md`) | Fix 2–3 failure types personally; Hermes demo (deferred; MCP server built, see `docs/hermes-demo.md`) |
-| 7 | Deploy; README with diagram and results | Record a 2-minute demo video |
+| 7 | README with diagram and results (deployment deferred; runs locally) | Record a 2-minute demo video |
 
 ## Backlog (agreed, scheduled)
 | Day | Item | Origin |
@@ -193,4 +193,4 @@ Deliberately hard cases:
 | 6 | **"Before you send" checklist.** Add a findings field listing facts the member can cheaply confirm before sending (e.g. "call the clinic's billing office and ask which provider ID they billed under"). The UI shows it above the draft. The letter-writing skill should ask the insurer to verify instead of speculating. | Case-040 trace: the letter cited Section 7.1 to argue the opposite of what it says, and presented a guess as the "most likely explanation". |
 
 ## Deployment
-Frontend on Vercel's free tier. Backend on Render or Fly.
+Deferred (decided after Day 6): the project runs locally, and the demo video shows it. If it is deployed later, the earlier plan stands: frontend on Vercel's free tier, backend on Render or Fly, saved runs replayed publicly and live runs behind a password.

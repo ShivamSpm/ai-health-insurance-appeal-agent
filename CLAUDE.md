@@ -25,10 +25,10 @@ A portfolio project the owner is building to get hired at SF AI startups, for **
   - Free-text `missing_evidence` varied a lot between models (1 to 4 items, different wording), so it can't be scored by exact match.
 - [x] GitHub repo created and linked: https://github.com/ShivamSpm/ai-health-insurance-appeal-agent
 - [x] Day 1 (Claude's part): scaffold, synthetic case generator, 40 labeled cases. Regenerate with `cd backend && uv run python -m appeal_agent.dataset.generate`; test with `uv run pytest`.
-- [ ] Day 1 (owner's part): review 10 cases and fix labels
+- [x] Day 1 (owner's part): review 10 cases and fix labels
 - [x] Clause scoring decided on Day 3: recall and precision of `governing_clause_ids`, plus an exact set match on `denial_basis_clause_ids` (a list since the Day 3 analysis; see `docs/PLAN.md`).
 - [x] Day 2 (Claude's part): runtime, skills, tools, CLI runner. Decisions in `docs/PLAN.md`. Run with `cd backend && uv run appeal-agent run case-031`; read traces with `uv run appeal-agent trace <run_id>`. Measured on case-031: V4 Pro $0.032/case (11 calls, 86% of input cached), V4.1 Flash $0.008/case.
-- [ ] Day 2 (owner's part): run 5 cases and read the traces
+- [x] Day 2 (owner's part): run 5 cases and read the traces
 - [x] Day 3 (Claude's part): eval harness with metrics, reports, compare and failure browser; smoke-tested on 3 cases with V4.1 Flash. Decisions in `docs/PLAN.md`.
 - [x] Day 3 (owner's part): ran the 3-pass baseline (`eval-20261104-115854-baseline`, V4 Pro, $6.10) and wrote `docs/error-analysis/day3.md` (11 failure categories). Label and dataset fixes from the analysis are committed and the baseline re-scored. Day 6 fixes are listed in Section 6; the owner takes Categories 4, 9 and 10.
 - [x] Day 4 (Claude's part): FastAPI API (cases, live runs, SSE that tails SQLite for live and replay, draft versions) and the Next.js case inbox and workspace. Decisions in `docs/PLAN.md`. Run with `cd backend && uv run appeal-agent serve` and `cd frontend && npm run dev`; tests: `uv run pytest`, `npm run typecheck`, `npm run lint`, `npm run test:e2e`.
@@ -38,4 +38,4 @@ A portfolio project the owner is building to get hired at SF AI startups, for **
 - [x] Judged the full baseline: 111 letters, $5.10 in total. Grounded 94%, addresses the reason 100%, no invented facts ~68% (the weakest area; Category 12 and the "Before you send" backlog address it on Day 6).
 - [x] Day 6: Round 1 fixes (Claude's Categories 1, 6, 7, 8, 12 and the "Before you send" checklist; the owner's Categories 4, 9, 10), the contradiction-definition and member-action follow-ups, then a second fix round with a self-check of the first letter draft (`[agent] self_check`). A 16-case held-out set (`data/heldout`, `eval run --set heldout`; metrics only, per-case results hidden) measured before and after. Final: `final-v3` (V4 Pro) and `final-v3-flash` (V4.1 Flash, same quality except contradictions, 4.4x cheaper). Results in `docs/error-analysis/day6.md`.
 - [ ] Hermes demo, deferred: the MCP server (`appeal-agent mcp <case>`) is built and tested; setup in `docs/hermes-demo.md`.
-- [ ] Day 7: deploy, README with diagram and results, demo video.
+- [ ] Day 7: README with diagram, results and screenshots; demo video. Deployment deferred (runs locally).
