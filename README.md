@@ -30,11 +30,13 @@ The held-out cases were written only after the fixes were committed, and their p
 |---|---|---|
 | Denial type, deadline, viability | 100% | 100% |
 | Denial basis / clause precision | 98% / 60% | 98% / 62% |
-| Contradictions caught | 83% | 67% |
+| Contradictions caught (6 cases) | 83% | 67–89% across two runs |
 | Judge: no invented facts | 35/37 | 37/37 |
 | Cost per case | $0.059 | **$0.014** |
 
-With skills this specific, the cheaper model does almost all the work. The larger model is worth paying for only where judgment is subtle, such as spotting a misstated plan rule.
+With skills this specific, the cheaper model does the work. No metric separates the two models beyond run-to-run noise, measured by re-running Flash with only the letter self-check changed ([details](docs/error-analysis/day6.md#5b-self-check-ablation-v41-flash)).
+
+**Self-check ablation** (Flash): reviewing the first letter draft once against the documents raised hallucination-free letters from 34/37 to 37/37, for about 6% more cost per case.
 
 ## Tour
 

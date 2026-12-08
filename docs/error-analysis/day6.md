@@ -92,11 +92,26 @@ This is `final-v3` against `final-v3-flash`: same prompts, skills, labels and se
 | Model time per case | 35 s | 35 s |
 | **Cost per case** | **$0.059** | **$0.014** (4.4× cheaper) |
 
-On this dataset, Flash matches Pro on almost everything at under a quarter of the cost. The one clear gap is catching contradictions: Flash misses case-008 in one pass and case-028 in two, while Pro catches both every time. Flash's 37/37 on no invented facts against Pro's 35/37 is two letters on one judged pass, so it isn't a real difference.
+On this dataset, Flash matches Pro at under a quarter of the cost. The largest gap is contradictions caught: in this run Flash misses case-008 in one pass and case-028 in two. That gap is within run-to-run noise, though. In the self-check ablation below, Flash's findings (which the self-check can't affect) caught 89% of contradictions, so the same model and config scored 67% in one run and 89% in another. Flash's 37/37 on no invented facts against Pro's 35/37 is two letters on one judged pass, also not a real difference.
 
 Round 2 helped Flash as much as Pro: on no invented facts, Flash went from 28/36 (`final-flash`, before round 2) to 37/37.
 
-**Takeaway.** With skills this specific, the smaller model does nearly all of the work. Pro is worth the cost only where judgment is subtle, here spotting a misstated rule.
+**Takeaway.** With skills this specific, the smaller model does the work. On these 40 cases no metric separates the two models beyond noise, so Flash is the better cost/quality choice. Telling them apart on contradictions would need more contradiction cases (there are 6) or more passes.
+
+## 5b. Self-check ablation (V4.1 Flash)
+
+`selfcheck-off-flash` is the same as `final-v3-flash`, except `[agent] self_check = false`.
+
+| Metric | Self-check on | Self-check off |
+|---|---|---|
+| Judge: no invented facts (pass 1) | **37/37** | 34/37 (case-005, case-019, case-026 fail) |
+| Judge: grounded / addresses reason | 37/37, 37/37 | 37/37, 37/37 |
+| LLM calls per case | 12.7 | 11.7 |
+| Cost per case | $0.0135 | $0.0127 |
+
+The self-check is worth 3 more of 37 letters free of invented facts, for about one extra LLM call and $0.0008 per case (+6%). Three letters on one judged pass is at the edge of noise, so it's a small but consistent gain: it points the same way as the Pro result (29 → 35 with round 2) and costs little.
+
+**A noise estimate for free.** Findings are always accepted before the self-check runs (in the 240 final runs, findings were never resubmitted after the first letter), so the self-check can't change any findings metric. Between these two runs, the findings metrics still moved by as much as 22 points: contradictions caught went from 67% to 89%, and ambiguity precision from 100% to 92%. That is the run-to-run spread of the same model on the same cases. Differences of that size on the small hard-case groups (3–6 cases) shouldn't be read as real.
 
 ## 6. What still fails (dev, `final-v3`)
 
@@ -112,10 +127,11 @@ Round 2 helped Flash as much as Pro: on no invented facts, Flash went from 28/36
 ## 7. Caveats
 
 - **Dev scores are tuning scores.** The 40 dev cases are what we fixed against. The held-out set is the fairer test, and it's small: one case is about 6 percentage points, and most before/after differences are within the pass-to-pass spread.
-- **The self-check isn't isolated.** Round 2 shipped four fixes together, so 29 → 35 can't be credited to the self-check alone. `[agent] self_check = false` turns it off for an ablation run (about $8.50 on dev; not run).
+- **The self-check was ablated on Flash only** (Section 5b: 37/37 vs 34/37). On Pro, round 2 shipped four fixes together, so Pro's 29 → 35 can't be split between them.
+- **Small hard-case groups are noisy.** Contradiction and ambiguity metrics rest on 3–6 cases and swung by up to 22 points between two runs of the same model (Section 5b).
 - **Clause recall dropped from 100% to 93%,** a trade for precision going from 19% to 60%. The agent now lists fewer sections, and occasionally drops the labeled one (case-002).
 - **The judge was calibrated on 15 baseline letters.** It meets the agreement bar but has seen few grounding failures (see `docs/PLAN.md`, "Calibration result").
 
 ## 8. Cost
 
-Day 6 agent runs cost $45.01 over 15 evals: 7 full dev runs, 6 targeted checks and 2 held-out runs. The judge cost $10.93 for 303 letters, including 36 judged by mistake. Day 6 total: about $56. All per-run costs are in the reports.
+Day 6 agent runs cost $45.01 over 15 evals: 7 full dev runs, 6 targeted checks and 2 held-out runs. The judge cost $10.93 for 303 letters, including 36 judged by mistake. Day 6 total: about $56. The later self-check ablation added about $2.60. All per-run costs are in the reports.
